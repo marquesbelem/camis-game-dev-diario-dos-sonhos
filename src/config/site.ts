@@ -20,7 +20,7 @@ export const SITE_CONFIG = {
       "Plataforma gratuita, independente e sem fins lucrativos inspirada nos estudos do livro Sonhos e Mediunidade na Umbanda, de Rodrigo Queiroz. Este projeto não reproduz nem substitui a obra original.",
   },
   pix: {
-    key: process.env.NEXT_PUBLIC_PIX_KEY || "sua-chave-pix@email.com",
+    key: process.env.NEXT_PUBLIC_PIX_KEY || "camisgamedev@gmail.com",
     recipient: process.env.NEXT_PUBLIC_PIX_RECIPIENT || "Camis GameDev",
     message:
       "Esta ferramenta é 100% gratuita, aberta e sem anúncios invasivos. Se ela apoia sua jornada de autoconhecimento e estudo, contribua voluntariamente com qualquer valor via Pix.",

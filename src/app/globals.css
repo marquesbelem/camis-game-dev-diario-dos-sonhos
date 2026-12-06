@@ -11,6 +11,14 @@
   --primary: #00A1E0;
   --primary-hover: #0086BD;
   --accent: #FFA300;
+
+  /* Tokens Cromo-Luminescentes do Tier atual (atualizados pelo ProgressionProvider) */
+  --tier-primary: #C2410C;
+  --tier-secondary: #F59E0B;
+  --tier-tertiary: #FDBA74;
+  --tier-spark: #FDE047;
+  --tier-glow: rgba(245, 158, 11, 0.28);
+  --tier-glow-strong: rgba(245, 158, 11, 0.50);
 }
 
 .dark {
@@ -73,6 +81,7 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -82,4 +91,310 @@ h1, h2, h3, h4 {
 
 .font-display-num {
   font-family: var(--font-display);
+}
+
+/* ==========================================================================
+   Camis GameDev · Alcance Global por Marcos (T2 Ouro Foil / T4 Diamante Spotlight+Sheen)
+   ========================================================================== */
+.camis-surface-card,
+.camis-subcard,
+.camis-hero-card {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Cursor Spotlight radial (::before) e Feixe Sheen diagonal (::after) */
+.camis-surface-card::before,
+.camis-subcard::before,
+.camis-hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--tier-secondary) 16%, transparent),
+    color-mix(in srgb, var(--tier-tertiary) 8%, transparent) 45%,
+    transparent 75%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.camis-surface-card::after,
+.camis-subcard::after,
+.camis-hero-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.28) 48%,
+    color-mix(in srgb, var(--tier-spark) 24%, transparent) 54%,
+    transparent 72%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.8s ease, opacity 0.25s ease;
+}
+
+/* No modo Global por Marcos (global-milestone):
+   - Tiers 0..3 mantêm .camis-surface-card e .camis-subcard limpos e sem spotlight/sheen
+   - Tiers 4..5 despertam bordas de tier + Cursor Spotlight + Card Sheen */
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-surface-card {
+  border-color: color-mix(in srgb, var(--tier-secondary) 42%, var(--border-subtle));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 10px 28px var(--tier-glow);
+}
+
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card:hover::before,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-surface-card:hover::before,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-subcard:hover::before,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-subcard:hover::before,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-hero-card:hover::before,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-hero-card:hover::before {
+  opacity: 1;
+}
+
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card:hover::after,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-surface-card:hover::after,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-subcard:hover::after,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-subcard:hover::after,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-hero-card:hover::after,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-hero-card:hover::after {
+  opacity: 1;
+  transform: translateX(130%);
+}
+
+/* Desativa spotlight e sheen imediatamente quando Mini-Avatares (cursorFx) estiver OFF */
+body[data-cursor-fx="false"] .camis-surface-card::before,
+body[data-cursor-fx="false"] .camis-subcard::before,
+body[data-cursor-fx="false"] .camis-hero-card::before,
+body[data-cursor-fx="false"] .camis-surface-card::after,
+body[data-cursor-fx="false"] .camis-subcard::after,
+body[data-cursor-fx="false"] .camis-hero-card::after {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* Foil Shimmer em Títulos: desperta no Tier 2 (Ouro) em diante */
+@keyframes camisFoilShine {
+  to {
+    background-position: -230% 0;
+  }
+}
+
+body[data-fx-scope="global-milestone"][data-tier="2"] .tier-foil-title {
+  background: linear-gradient(110deg, #92400e 10%, #b45309 48%, #be123c 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: camisFoilShine 3.8s linear infinite;
+}
+.dark body[data-fx-scope="global-milestone"][data-tier="2"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #fde047 10%, #facc15 48%, #fb7185 90%);
+}
+
+body[data-fx-scope="global-milestone"][data-tier="3"] .tier-foil-title {
+  background: linear-gradient(110deg, #0e7490 10%, #1d4ed8 50%, #6d28d9 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: camisFoilShine 3.5s linear infinite;
+}
+.dark body[data-fx-scope="global-milestone"][data-tier="3"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #67e8f9 10%, #38bdf8 50%, #c084fc 90%);
+}
+
+body[data-fx-scope="global-milestone"][data-tier="4"] .tier-foil-title {
+  background: linear-gradient(110deg, #0369a1 10%, #4338ca 50%, #be185d 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: camisFoilShine 3.2s linear infinite;
+}
+.dark body[data-fx-scope="global-milestone"][data-tier="4"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #67e8f9 10%, #a5b4fc 50%, #f472b6 90%);
+}
+
+body[data-fx-scope="global-milestone"][data-tier="5"] .tier-foil-title {
+  background: linear-gradient(110deg, #b45309 0%, #0369a1 25%, #be123c 50%, #6d28d9 75%, #b45309 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: camisFoilShine 2.9s linear infinite;
+}
+.dark body[data-fx-scope="global-milestone"][data-tier="5"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #fde047 0%, #22d3ee 25%, #fb7185 50%, #c084fc 75%, #fef08a 100%);
+}
+
+/* Card Simplificado do Avatar (.camis-hero-card) */
+body[data-tier="1"] .camis-hero-card,
+body[data-tier="2"] .camis-hero-card,
+body[data-tier="3"] .camis-hero-card,
+body[data-tier="4"] .camis-hero-card {
+  border-color: color-mix(in srgb, var(--tier-secondary) 55%, var(--border-subtle));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 30px var(--tier-glow);
+}
+
+body[data-tier="5"] .camis-hero-card {
+  border-width: 2px;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, #FDE047, #22D3EE, #3B82F6, #A855F7, #EC4899, #F59E0B) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 14px 40px rgba(124, 58, 237, 0.25),
+    0 0 32px rgba(34, 211, 238, 0.24);
+}
+
+/* Barra Plasma Líquido (Tier 1+) */
+@keyframes camisPlasmaFlow {
+  to {
+    background-position: 200% 0, 0 0;
+  }
+}
+
+.camis-xp-fill {
+  background: linear-gradient(90deg, var(--tier-primary), var(--tier-secondary), var(--tier-tertiary));
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px var(--tier-glow);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-tier="1"] .camis-xp-fill,
+body[data-tier="2"] .camis-xp-fill,
+body[data-tier="3"] .camis-xp-fill,
+body[data-tier="4"] .camis-xp-fill,
+body[data-tier="5"] .camis-xp-fill {
+  background-image:
+    linear-gradient(90deg, var(--tier-primary), var(--tier-secondary), var(--tier-tertiary), var(--tier-secondary)),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28) 0 8px, transparent 8px 16px);
+  background-blend-mode: overlay;
+  background-size: 200% 100%, 32px 32px;
+  animation: camisPlasmaFlow 3s linear infinite;
+}
+
+@keyframes camisSparkPulse {
+  from {
+    transform: translate(30%, -50%) scale(0.95);
+  }
+  to {
+    transform: translate(30%, -50%) scale(1.35);
+  }
+}
+
+body[data-goal="imminent"] .camis-xp-spark {
+  animation: camisSparkPulse 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes camisSpinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes camisSpinSlowReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.camis-avatar-aura {
+  animation: camisSpinSlow 14s linear infinite;
+}
+
+body[data-tier="5"] .camis-avatar-frame {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(#FDE047, #22D3EE, #3B82F6, #A855F7, #EC4899, #F59E0B, #FDE047) border-box;
+  animation: camisSpinSlow 7s linear infinite;
+}
+
+body[data-tier="5"] .camis-avatar-mascot {
+  animation: camisSpinSlowReverse 7s linear infinite;
+}
+
+@keyframes camisFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.85);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.95);
+  }
+}
+
+.camis-float-xp {
+  animation: camisFloatUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes camisHudXpPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 var(--tier-glow);
+  }
+  45% {
+    transform: scale(1.08);
+    box-shadow: 0 0 18px var(--tier-glow-strong);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 var(--tier-glow);
+  }
+}
+
+.camis-hud-xp-pulse {
+  animation: camisHudXpPulse 0.65s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tier-foil-title,
+  .camis-xp-fill,
+  .camis-xp-spark,
+  .camis-avatar-aura,
+  .camis-avatar-frame,
+  .camis-avatar-mascot,
+  .camis-float-xp,
+  .camis-hud-xp-pulse,
+  .camis-surface-card::after,
+  .camis-subcard::after,
+  .camis-hero-card::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .camis-float-xp,
+  .camis-hud-xp-pulse,
+  .camis-surface-card::after,
+  .camis-subcard::after,
+  .camis-hero-card::after {
+    display: none !important;
+  }
+
+  body[data-fx-scope="global-milestone"][data-tier="2"] .tier-foil-title,
+  body[data-fx-scope="global-milestone"][data-tier="3"] .tier-foil-title,
+  body[data-fx-scope="global-milestone"][data-tier="4"] .tier-foil-title,
+  body[data-fx-scope="global-milestone"][data-tier="5"] .tier-foil-title {
+    background-position: 50% 0;
+  }
 }

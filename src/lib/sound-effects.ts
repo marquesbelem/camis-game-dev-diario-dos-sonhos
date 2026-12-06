@@ -1,6 +1,15 @@
 "use client";
 
 export type SfxType =
+  | "xp"
+  | "moeda"
+  | "level_up"
+  | "conquista"
+  | "missao"
+  | "streak"
+  | "clique"
+  | "toggle_on"
+  | "toggle_off"
   | "tab"
   | "chip"
   | "tagAdd"
@@ -11,7 +20,8 @@ export type SfxType =
   | "error"
   | "unmute";
 
-const MUTE_STORAGE_KEY = "diario-sonhos-sound-muted";
+const SFX_STORAGE_KEY = "diario-sonhos-sfx-enabled";
+const SFX_CHANGE_EVENT = "diario-sonhos-sfx-change";
 const listeners = new Set<() => void>();
 
 let sharedAudioCtx: AudioContext | null = null;
@@ -36,12 +46,14 @@ export function subscribeSoundMuted(listener: () => void): () => void {
   listeners.add(listener);
   if (typeof window !== "undefined") {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === MUTE_STORAGE_KEY) listener();
+      if (e.key === SFX_STORAGE_KEY) listener();
     };
     window.addEventListener("storage", onStorage);
+    window.addEventListener(SFX_CHANGE_EVENT, listener);
     return () => {
       listeners.delete(listener);
       window.removeEventListener("storage", onStorage);
+      window.removeEventListener(SFX_CHANGE_EVENT, listener);
     };
   }
   return () => {
@@ -49,70 +61,123 @@ export function subscribeSoundMuted(listener: () => void): () => void {
   };
 }
 
-export function getSoundMutedSnapshot(): boolean {
+/**
+ * Padrão obrigatório (opt-in): inicia desligado (false) até o usuário ativar no toggle.
+ */
+export function isSoundEnabledSnapshot(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(MUTE_STORAGE_KEY) === "1";
+    return window.localStorage.getItem(SFX_STORAGE_KEY) === "1";
   } catch {
     return false;
   }
 }
 
+export function getSoundMutedSnapshot(): boolean {
+  return !isSoundEnabledSnapshot();
+}
+
 export function getSoundMutedServerSnapshot(): boolean {
-  return false;
+  // Determinístico no SSR: sempre desligado (muted = true) por padrão
+  return true;
 }
 
 export function setSoundMuted(muted: boolean): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(MUTE_STORAGE_KEY, muted ? "1" : "0");
+    window.localStorage.setItem(SFX_STORAGE_KEY, muted ? "0" : "1");
   } catch {
     // Ignore storage quota errors
   }
+  window.dispatchEvent(new Event(SFX_CHANGE_EVENT));
   listeners.forEach((fn) => fn());
 }
 
-interface ToneOptions {
-  freq: number;
-  endFreq?: number;
-  startOffset?: number;
-  duration: number;
-  gain?: number;
-  type?: OscillatorType;
+type SuaveKitFile =
+  | "xp"
+  | "moeda"
+  | "level_up"
+  | "conquista"
+  | "missao"
+  | "streak"
+  | "clique"
+  | "toggle_on"
+  | "toggle_off";
+
+const SFX_FILE_MAP: Record<Exclude<SfxType, "error">, SuaveKitFile> = {
+  xp: "xp",
+  tagAdd: "xp",
+  moeda: "moeda",
+  copy: "moeda",
+  level_up: "level_up",
+  conquista: "conquista",
+  achievement: "conquista",
+  missao: "missao",
+  save: "missao",
+  streak: "streak",
+  clique: "clique",
+  tab: "clique",
+  chip: "clique",
+  delete: "clique",
+  toggle_on: "toggle_on",
+  unmute: "toggle_on",
+  toggle_off: "toggle_off",
+};
+
+function playSoftFallbackTone(file: SuaveKitFile): void {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+
+    const freqMap: Record<SuaveKitFile, number> = {
+      clique: 540,
+      toggle_on: 660,
+      toggle_off: 420,
+      xp: 740,
+      moeda: 880,
+      missao: 659.25,
+      streak: 783.99,
+      conquista: 987.77,
+      level_up: 1046.5,
+    };
+
+    const freq = freqMap[file];
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.05, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } catch {
+    // Ignore audio fallback errors
+  }
 }
 
-function scheduleTone(ctx: AudioContext, opts: ToneOptions): void {
-  const {
-    freq,
-    endFreq,
-    startOffset = 0,
-    duration,
-    gain = 0.08,
-    type = "sine",
-  } = opts;
-
-  const start = ctx.currentTime + startOffset;
-  const end = start + duration;
-
-  const osc = ctx.createOscillator();
-  const amp = ctx.createGain();
-
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, start);
-  if (endFreq && endFreq !== freq) {
-    osc.frequency.exponentialRampToValueAtTime(endFreq, end);
+function playKitFile(file: SuaveKitFile): void {
+  if (typeof window === "undefined") return;
+  try {
+    const audio = new Audio(`/sfx/suave/${file}.ogg`);
+    audio.volume = 0.45;
+    audio.play().catch(() => {
+      try {
+        const wavFallback = new Audio(`/sfx/suave/${file}.wav`);
+        wavFallback.volume = 0.45;
+        wavFallback.play().catch(() => playSoftFallbackTone(file));
+      } catch {
+        playSoftFallbackTone(file);
+      }
+    });
+  } catch {
+    playSoftFallbackTone(file);
   }
-
-  // Smooth envelope to avoid clicks
-  amp.gain.setValueAtTime(0.0001, start);
-  amp.gain.linearRampToValueAtTime(gain, start + Math.min(0.012, duration * 0.25));
-  amp.gain.exponentialRampToValueAtTime(0.0001, end);
-
-  osc.connect(amp);
-  amp.connect(ctx.destination);
-
-  osc.start(start);
-  osc.stop(end + 0.01);
 }
 
 // Escala pentatônica suave em Dó Maior (0 a 5 da Escala CEC)
@@ -132,153 +197,32 @@ export function playScaleStep(step: number): void {
     if (!ctx) return;
     const clamped = Math.max(0, Math.min(5, Math.round(step)));
     const baseFreq = CEC_PENTATONIC_HZ[clamped] ?? 523.25;
-
-    scheduleTone(ctx, {
-      freq: baseFreq,
-      duration: 0.14,
-      gain: 0.075,
-      type: "sine",
-    });
-    // Harmônico sutil de cristal nos níveis mais altos (4 e 5)
-    if (clamped >= 4) {
-      scheduleTone(ctx, {
-        freq: baseFreq * 1.5,
-        startOffset: 0.02,
-        duration: 0.16,
-        gain: 0.03,
-        type: "triangle",
-      });
-    }
+    const start = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(baseFreq, start);
+    amp.gain.setValueAtTime(0.0001, start);
+    amp.gain.linearRampToValueAtTime(0.065, start + 0.012);
+    amp.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
+    osc.connect(amp);
+    amp.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.15);
   } catch {
     // Ignore audio errors
   }
 }
 
 export function playSfx(type: SfxType): void {
-  if (type !== "unmute" && getSoundMutedSnapshot()) return;
+  // Falha segura: nunca há punição sonora em erros
+  if (type === "error") return;
 
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+  // toggle_on / unmute tocam apenas ao ativar; toggle_off pode tocar no clique de silenciar
+  const isToggleFeedback = type === "toggle_on" || type === "unmute" || type === "toggle_off";
+  if (!isToggleFeedback && getSoundMutedSnapshot()) return;
 
-    switch (type) {
-      case "tab": {
-        scheduleTone(ctx, {
-          freq: 480,
-          endFreq: 600,
-          duration: 0.065,
-          gain: 0.045,
-          type: "sine",
-        });
-        break;
-      }
-
-      case "chip": {
-        scheduleTone(ctx, {
-          freq: 660,
-          endFreq: 740,
-          duration: 0.07,
-          gain: 0.05,
-          type: "triangle",
-        });
-        break;
-      }
-
-      case "tagAdd": {
-        // Brilho duplo (+15 XP)
-        scheduleTone(ctx, {
-          freq: 659.25, // E5
-          duration: 0.09,
-          gain: 0.065,
-          type: "sine",
-        });
-        scheduleTone(ctx, {
-          freq: 987.77, // B5
-          startOffset: 0.055,
-          duration: 0.15,
-          gain: 0.07,
-          type: "sine",
-        });
-        break;
-      }
-
-      case "copy":
-      case "unmute": {
-        scheduleTone(ctx, {
-          freq: 587.33, // D5
-          duration: 0.08,
-          gain: 0.06,
-          type: "sine",
-        });
-        scheduleTone(ctx, {
-          freq: 880.0, // A5
-          startOffset: 0.06,
-          duration: 0.14,
-          gain: 0.065,
-          type: "sine",
-        });
-        break;
-      }
-
-      case "save": {
-        // Arpejo sereno de registro matinal (C5 -> E5 -> G5 -> C6)
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
-          scheduleTone(ctx, {
-            freq,
-            startOffset: idx * 0.065,
-            duration: idx === notes.length - 1 ? 0.32 : 0.16,
-            gain: 0.075,
-            type: "sine",
-          });
-        });
-        break;
-      }
-
-      case "achievement": {
-        // Fanfarra onírica de conquista / level-up (C5 -> E5 -> G5 -> B5 -> D6 -> G6)
-        const fanfare = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
-        fanfare.forEach((freq, idx) => {
-          scheduleTone(ctx, {
-            freq,
-            startOffset: idx * 0.06,
-            duration: idx === fanfare.length - 1 ? 0.45 : 0.2,
-            gain: idx === fanfare.length - 1 ? 0.085 : 0.065,
-            type: idx % 2 === 0 ? "sine" : "triangle",
-          });
-        });
-        break;
-      }
-
-      case "delete": {
-        scheduleTone(ctx, {
-          freq: 420,
-          endFreq: 260,
-          duration: 0.13,
-          gain: 0.055,
-          type: "sine",
-        });
-        break;
-      }
-
-      case "error": {
-        scheduleTone(ctx, {
-          freq: 280,
-          duration: 0.09,
-          gain: 0.06,
-          type: "triangle",
-        });
-        scheduleTone(ctx, {
-          freq: 220,
-          startOffset: 0.08,
-          duration: 0.14,
-          gain: 0.06,
-          type: "triangle",
-        });
-        break;
-      }
-    }
-  } catch {
-    // Ignore audio errors
-  }
+  const file = SFX_FILE_MAP[type];
+  if (!file) return;
+  playKitFile(file);
 }

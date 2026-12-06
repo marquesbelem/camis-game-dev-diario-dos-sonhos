@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "skillPath": ".agents/plugins/cami-brand-identity",
+  "appliedCommit": "6d94dae6fa6d79ff34f80b110c83f183c431b153",
+  "appliedAt": "2026-12-06T22:56:39Z",
+  "stack": "nextjs-tailwind",
+  "decisions": {
+    "theme": "unity-dark-blue",
+    "colorMode": "light-and-dark",
+    "language": "bilingual",
+    "pixSupport": true,
+    "goal": "Cultivar o hábito matinal de registro e revisão de sonhos (3 a 7 dias) com discernimento pela Escala CEC",
+    "segment": "Autoconhecimento & Estudo Espiritual (Umbanda)",
+    "xpCurve": "custom",
+    "gameplayModules": {
+      "bossCombo": false,
+      "dailyGoalCards": false,
+      "mascotCampfire": false,
+      "ioHorde": false
+    },
+    "avatarCardFormat": "simplified",
+    "tierVisualScope": "global-milestones-t2-t4",
+    "sfx": "suave",
+    "topbarMode": "sticky"
+  },
+  "mappedFiles": {
+    "tokens": "src/app/globals.css",
+    "layout": "src/app/layout.tsx",
+    "siteConfig": "src/config/site.ts",
+    "i18n": "src/i18n/I18nProvider.tsx",
+    "i18nPt": "src/i18n/pt.json",
+    "i18nEn": "src/i18n/en.json",
+    "languageSwitcher": "src/components/LanguageSwitcher.tsx",
+    "header": "src/components/Header.tsx",
+    "footer": "src/components/Footer.tsx",
+    "pix": "src/components/PixSupportCard.tsx",
+    "sfx": "src/lib/sound-effects.ts",
+    "soundToggle": "src/components/SoundToggle.tsx",
+    "gamificationEngine": "src/lib/gamification.ts",
+    "progressionProvider": "src/components/ProgressionProvider.tsx",
+    "avatarCard": "src/components/AvatarProgressCard.tsx",
+    "visualLayer": "src/components/VisualProgressionLayer.tsx",
+    "explorerDashboard": "src/components/ExplorerDashboard.tsx",
+    "appShell": "src/components/DreamJournalApp.tsx",
+    "cecGuide": "src/components/CecGuideContent.tsx",
+    "mascot": "src/components/MascotSvg.tsx",
+    "progressionTrack": "src/components/ProgressionTrackAndBadges.tsx",
+    "topbar": "src/components/Header.tsx"
+  },
+  "topbarUpdatedAt": "2026-12-06T23:48:13Z"
+}

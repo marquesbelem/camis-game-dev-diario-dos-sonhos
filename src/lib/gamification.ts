@@ -1,13 +1,104 @@
 import { classifyCecScore } from "./cec-scale";
 import type { DreamEntry } from "./types";
 
+export type CosmeticSlot = "title" | "aura" | "crest" | "celebration";
+
+export interface TierDefinition {
+  index: number;
+  id: "bronze" | "silver" | "gold" | "platinum" | "diamond" | "legend";
+  minXp: number;
+  colors: readonly [string, string, string];
+  spark: string;
+  glow: string;
+  glowStrong: string;
+  symbolLight: string;
+  symbolDark: string;
+}
+
+export const PRESTIGE_STEP = 300;
+export const SUBLEVELS_PER_TIER = 4;
+
+export const TIERS: readonly TierDefinition[] = [
+  {
+    index: 0,
+    id: "bronze",
+    minXp: 0,
+    colors: ["#C2410C", "#F59E0B", "#FDBA74"],
+    spark: "#FDE047",
+    glow: "rgba(245, 158, 11, 0.28)",
+    glowStrong: "rgba(245, 158, 11, 0.50)",
+    symbolLight: "/brand/simbolo-mais-amarelo.png",
+    symbolDark: "/brand/simbolo-mais-branco.png",
+  },
+  {
+    index: 1,
+    id: "silver",
+    minXp: 100,
+    colors: ["#3B82F6", "#38BDF8", "#C4B5FD"],
+    spark: "#E0F2FE",
+    glow: "rgba(56, 189, 248, 0.34)",
+    glowStrong: "rgba(56, 189, 248, 0.58)",
+    symbolLight: "/brand/simbolo-colchete-azul.png",
+    symbolDark: "/brand/simbolo-colchete-branco.png",
+  },
+  {
+    index: 2,
+    id: "gold",
+    minXp: 250,
+    colors: ["#D97706", "#FACC15", "#FB7185"],
+    spark: "#FEF08A",
+    glow: "rgba(250, 204, 21, 0.38)",
+    glowStrong: "rgba(250, 204, 21, 0.64)",
+    symbolLight: "/brand/simbolo-estrela-amarela.png",
+    symbolDark: "/brand/simbolo-estrela-amarela.png",
+  },
+  {
+    index: 3,
+    id: "platinum",
+    minXp: 450,
+    colors: ["#06B6D4", "#38BDF8", "#A855F7"],
+    spark: "#A5F3FC",
+    glow: "rgba(6, 182, 212, 0.40)",
+    glowStrong: "rgba(168, 85, 247, 0.62)",
+    symbolLight: "/brand/simbolo-x-azul.png",
+    symbolDark: "/brand/simbolo-x-branco.png",
+  },
+  {
+    index: 4,
+    id: "diamond",
+    minXp: 700,
+    colors: ["#06B6D4", "#6366F1", "#EC4899"],
+    spark: "#F5D0FE",
+    glow: "rgba(99, 102, 241, 0.44)",
+    glowStrong: "rgba(236, 72, 153, 0.66)",
+    symbolLight: "/brand/simbolo-estrela-azul.png",
+    symbolDark: "/brand/simbolo-estrela-azul.png",
+  },
+  {
+    index: 5,
+    id: "legend",
+    minXp: 1000,
+    colors: ["#F59E0B", "#22D3EE", "#EC4899"],
+    spark: "#FDE047",
+    glow: "rgba(168, 85, 247, 0.48)",
+    glowStrong: "rgba(34, 211, 238, 0.72)",
+    symbolLight: "/brand/simbolo-estrela-roxa.png",
+    symbolDark: "/brand/simbolo-estrela-amarela.png",
+  },
+] as const;
+
 export interface GamificationBadge {
   id: string;
-  title: string;
-  description: string;
+  slot: CosmeticSlot;
+  rank: 1 | 2;
+  titleKey: string;
+  descriptionKey: string;
+  progressKey: string;
+  progressCur: number;
   iconSrc: string;
+  crestSrc: string;
   unlocked: boolean;
-  progressText: string;
+  progressPct: number;
 }
 
 export interface SymbolStat {
@@ -20,13 +111,22 @@ export interface FeelingStat {
   count: number;
 }
 
+export type GoalState = "normal" | "near" | "imminent";
+
 export interface GamificationStats {
   totalDreams: number;
+  rawXp: number;
   xp: number;
   level: number;
-  levelTitle: string;
+  levelTitleKey: string;
+  tierIndex: number;
+  subLevel: number;
+  tierProgressPct: number;
   levelProgressPct: number;
   nextLevelXp: number;
+  xpRemainingToNext: number;
+  goalState: GoalState;
+  prestigeStars: number;
   currentStreak: number;
   bestStreak: number;
   uniqueSymbolsCount: number;
@@ -43,13 +143,28 @@ export interface GamificationStats {
 }
 
 const LEVEL_TITLES = [
-  { minXp: 0, level: 1, title: "Despertar do Sonhador" },
-  { minXp: 100, level: 2, title: "Observador Matinal" },
-  { minXp: 250, level: 3, title: "Tecelão de Símbolos" },
-  { minXp: 450, level: 4, title: "Guardião da Clareza" },
-  { minXp: 700, level: 5, title: "Cartógrafo Onírico" },
-  { minXp: 1000, level: 6, title: "Mestre do Discernimento" },
+  { minXp: 0, level: 1, titleKey: "prog.level_1" },
+  { minXp: 100, level: 2, titleKey: "prog.level_2" },
+  { minXp: 250, level: 3, titleKey: "prog.level_3" },
+  { minXp: 450, level: 4, titleKey: "prog.level_4" },
+  { minXp: 700, level: 5, titleKey: "prog.level_5" },
+  { minXp: 1000, level: 6, titleKey: "prog.level_6" },
 ] as const;
+
+export function getTierIndexForXp(xp: number): number {
+  let idx = 0;
+  for (let i = 0; i < TIERS.length; i += 1) {
+    if (xp >= TIERS[i].minXp) {
+      idx = i;
+    }
+  }
+  return idx;
+}
+
+export function getPrestigeStarsForXp(xp: number): number {
+  const legendMin = TIERS[TIERS.length - 1].minXp;
+  return xp >= legendMin ? Math.floor((xp - legendMin) / PRESTIGE_STEP) : 0;
+}
 
 function parseDateDays(dateStr: string): number {
   const [y, m, d] = dateStr.split("-").map(Number);
@@ -70,13 +185,13 @@ export function isPendingSevenDayReview(
 
 export function computeGamificationStats(
   dreams: DreamEntry[],
-  todayStr?: string
+  todayStr?: string,
+  highWaterXp = 0
 ): GamificationStats {
   const totalDreams = dreams.length;
   const todayEpoch = todayStr ? parseDateDays(todayStr) : 0;
 
-  // Cálculo de XP (Conquistadores + Exploradores)
-  let xp = 0;
+  let rawXp = 0;
   let reviewedCount = 0;
   let hasMaxClarity = false;
 
@@ -86,12 +201,12 @@ export function computeGamificationStats(
   const uniqueDates = new Set<number>();
 
   for (const dream of dreams) {
-    xp += 30; // Registro base
+    rawXp += 30; // Registro base
     if (dream.symbols.length > 0 || dream.virtueConnection?.trim()) {
-      xp += 15; // Mapeamento simbólico (3 Cs)
+      rawXp += 15; // Mapeamento simbólico (3 Cs)
     }
     if (dream.reviewedAt || dream.confirmation > 0) {
-      xp += 25; // Revisão / Confirmação
+      rawXp += 25; // Revisão / Confirmação
       reviewedCount += 1;
     }
     if (dream.clarity === 5) {
@@ -116,6 +231,9 @@ export function computeGamificationStats(
     const epoch = parseDateDays(dream.dreamDate);
     if (epoch > 0) uniqueDates.add(epoch);
   }
+
+  // Monotonicidade: XP nunca diminui e tiers nunca são perdidos
+  const xp = Math.max(rawXp, highWaterXp);
 
   // Cálculo de Streaks (dias seguidos)
   const sortedDays = Array.from(uniqueDates).sort((a, b) => a - b);
@@ -145,23 +263,38 @@ export function computeGamificationStats(
     }
   }
 
-  // Nível atual
-  let currentLevelInfo: (typeof LEVEL_TITLES)[number] = LEVEL_TITLES[0];
-  let nextLevelXp: number = LEVEL_TITLES[1].minXp;
-  for (let i = 0; i < LEVEL_TITLES.length; i += 1) {
-    if (xp >= LEVEL_TITLES[i].minXp) {
-      currentLevelInfo = LEVEL_TITLES[i];
-      nextLevelXp =
-        i + 1 < LEVEL_TITLES.length
-          ? LEVEL_TITLES[i + 1].minXp
-          : LEVEL_TITLES[i].minXp + 300;
-    }
-  }
-  const span = Math.max(1, nextLevelXp - currentLevelInfo.minXp);
-  const levelProgressPct = Math.min(
+  const tierIndex = getTierIndexForXp(xp);
+  const currentTier = TIERS[tierIndex];
+  const nextTier = TIERS[tierIndex + 1];
+  const prestigeStars = getPrestigeStarsForXp(xp);
+
+  const currentLevelInfo = LEVEL_TITLES[tierIndex] ?? LEVEL_TITLES[0];
+  const nextLevelXp = nextTier
+    ? nextTier.minXp
+    : currentTier.minXp + (prestigeStars + 1) * PRESTIGE_STEP;
+
+  const baseTierXp = nextTier
+    ? currentTier.minXp
+    : currentTier.minXp + prestigeStars * PRESTIGE_STEP;
+
+  const span = Math.max(1, nextLevelXp - baseTierXp);
+  const tierProgressPct = Math.min(
     100,
-    Math.round(((xp - currentLevelInfo.minXp) / span) * 100)
+    Math.max(0, Math.round(((xp - baseTierXp) / span) * 100))
   );
+  const xpRemainingToNext = Math.max(0, nextLevelXp - xp);
+
+  const subLevel = Math.min(
+    SUBLEVELS_PER_TIER,
+    Math.max(1, Math.floor((tierProgressPct / 100) * SUBLEVELS_PER_TIER) + 1)
+  );
+
+  const goalState: GoalState =
+    tierProgressPct >= 90
+      ? "imminent"
+      : tierProgressPct >= 75
+        ? "near"
+        : "normal";
 
   const topSymbols: SymbolStat[] = Array.from(symbolCounts.entries())
     .sort((a, b) => b[1] - a[1])
@@ -182,61 +315,126 @@ export function computeGamificationStats(
   const badges: GamificationBadge[] = [
     {
       id: "primeiro-portal",
-      title: "Primeiro Portal",
-      description: "Registrou o primeiro sonho no diário.",
-      iconSrc: "/brand/simbolo-estrela-azul.png",
-      unlocked: totalDreams >= 1,
-      progressText: `${Math.min(totalDreams, 1)}/1 registro`,
-    },
-    {
-      id: "chama-manha",
-      title: "Chama da Manhã",
-      description: "Manteve 3 dias consecutivos de registro matinal.",
-      iconSrc: "/brand/simbolo-estrela-amarela.png",
-      unlocked: bestStreak >= 3,
-      progressText: `${Math.min(bestStreak, 3)}/3 dias`,
-    },
-    {
-      id: "guardiao-semana",
-      title: "Guardião da Semana",
-      description: "Alcançou 7 dias seguidos cultivando memória onírica.",
-      iconSrc: "/brand/simbolo-estrela-amarela.png",
-      unlocked: bestStreak >= 7,
-      progressText: `${Math.min(bestStreak, 7)}/7 dias`,
+      slot: "title",
+      rank: 1,
+      titleKey: "prog.ach_primeiro-portal_t",
+      descriptionKey: "prog.ach_primeiro-portal_d",
+      progressKey: "prog.ach_progress_dreams",
+      progressCur: Math.min(totalDreams, 1),
+      iconSrc: "/brand/simbolo-mais-azul.png",
+      crestSrc: "/brand/simbolo-mais-azul.png",
+      unlocked: totalDreams >= 1 || xp >= 30,
+      progressPct: totalDreams >= 1 || xp >= 30 ? 100 : 0,
     },
     {
       id: "alta-nitidez",
-      title: "Alta Nitidez",
-      description: "Registrou um sonho com nota máxima de Clareza (5/5).",
-      iconSrc: "/brand/simbolo-mais-azul.png",
+      slot: "title",
+      rank: 2,
+      titleKey: "prog.ach_alta-nitidez_t",
+      descriptionKey: "prog.ach_alta-nitidez_d",
+      progressKey: hasMaxClarity
+        ? "prog.ach_progress_clarityDone"
+        : "prog.ach_progress_clarity",
+      progressCur: hasMaxClarity ? 1 : 0,
+      iconSrc: "/brand/simbolo-colchete-roxo.png",
+      crestSrc: "/brand/simbolo-colchete-roxo.png",
       unlocked: hasMaxClarity,
-      progressText: hasMaxClarity ? "Conquistado" : "Clareza 5 pendente",
+      progressPct: hasMaxClarity ? 100 : 0,
+    },
+    {
+      id: "chama-manha",
+      slot: "aura",
+      rank: 1,
+      titleKey: "prog.ach_chama-manha_t",
+      descriptionKey: "prog.ach_chama-manha_d",
+      progressKey: "prog.ach_progress_streak3",
+      progressCur: Math.min(bestStreak, 3),
+      iconSrc: "/brand/simbolo-estrela-amarela.png",
+      crestSrc: "/brand/simbolo-estrela-amarela.png",
+      unlocked: bestStreak >= 3,
+      progressPct: Math.min(100, Math.round((bestStreak / 3) * 100)),
+    },
+    {
+      id: "guardiao-semana",
+      slot: "aura",
+      rank: 2,
+      titleKey: "prog.ach_guardiao-semana_t",
+      descriptionKey: "prog.ach_guardiao-semana_d",
+      progressKey: "prog.ach_progress_streak7",
+      progressCur: Math.min(bestStreak, 7),
+      iconSrc: "/brand/simbolo-estrela-roxa.png",
+      crestSrc: "/brand/simbolo-estrela-roxa.png",
+      unlocked: bestStreak >= 7,
+      progressPct: Math.min(100, Math.round((bestStreak / 7) * 100)),
     },
     {
       id: "ciclo-confirmacao",
-      title: "Ciclo da Confirmação",
-      description: "Revisou ou confirmou um sonho dias após o registro.",
+      slot: "crest",
+      rank: 1,
+      titleKey: "prog.ach_ciclo-confirmacao_t",
+      descriptionKey: "prog.ach_ciclo-confirmacao_d",
+      progressKey: "prog.ach_progress_review",
+      progressCur: Math.min(reviewedCount, 1),
       iconSrc: "/brand/simbolo-colchete-azul.png",
+      crestSrc: "/brand/simbolo-colchete-azul.png",
       unlocked: reviewedCount >= 1,
-      progressText: `${Math.min(reviewedCount, 1)}/1 revisão`,
+      progressPct: reviewedCount >= 1 ? 100 : 0,
     },
     {
       id: "cartografo-onirico",
-      title: "Cartógrafo Onírico",
-      description: "Catalogou 10 símbolos distintos em suas experiências.",
+      slot: "crest",
+      rank: 2,
+      titleKey: "prog.ach_cartografo-onirico_t",
+      descriptionKey: "prog.ach_cartografo-onirico_d",
+      progressKey: "prog.ach_progress_symbols",
+      progressCur: Math.min(uniqueSymbolsCount, 10),
       iconSrc: "/brand/simbolo-x-azul.png",
+      crestSrc: "/brand/simbolo-x-roxo.png",
       unlocked: uniqueSymbolsCount >= 10,
-      progressText: `${Math.min(uniqueSymbolsCount, 10)}/10 símbolos`,
+      progressPct: Math.min(100, Math.round((uniqueSymbolsCount / 10) * 100)),
+    },
+    {
+      id: "ascensao-ouro",
+      slot: "celebration",
+      rank: 1,
+      titleKey: "prog.ach_ascensao-ouro_t",
+      descriptionKey: "prog.ach_ascensao-ouro_d",
+      progressKey: "prog.ach_progress_xp250",
+      progressCur: Math.min(xp, 250),
+      iconSrc: "/brand/simbolo-estrela-amarela.png",
+      crestSrc: "/brand/simbolo-estrela-amarela.png",
+      unlocked: xp >= 250,
+      progressPct: Math.min(100, Math.round((xp / 250) * 100)),
+    },
+    {
+      id: "mestre-discernimento",
+      slot: "celebration",
+      rank: 2,
+      titleKey: "prog.ach_mestre-discernimento_t",
+      descriptionKey: "prog.ach_mestre-discernimento_d",
+      progressKey: "prog.ach_progress_xp1000",
+      progressCur: Math.min(xp, 1000),
+      iconSrc: "/brand/simbolo-x-amarelo.png",
+      crestSrc: "/brand/simbolo-x-amarelo.png",
+      unlocked: xp >= 1000,
+      progressPct: Math.min(100, Math.round((xp / 1000) * 100)),
     },
   ];
 
   return {
     totalDreams,
+    rawXp,
     xp,
     level: currentLevelInfo.level,
-    levelTitle: currentLevelInfo.title,
-    levelProgressPct,
+    levelTitleKey: currentLevelInfo.titleKey,
+    tierIndex,
+    subLevel,
+    tierProgressPct,
+    levelProgressPct: tierProgressPct,
     nextLevelXp,
+    xpRemainingToNext,
+    goalState,
+    prestigeStars,
     currentStreak,
     bestStreak,
     uniqueSymbolsCount,
