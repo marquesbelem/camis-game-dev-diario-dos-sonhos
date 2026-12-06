@@ -1,8 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { ChevronDown, ChevronUp, Flame, Lock, Sparkles, Unlock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  ChevronDown,
+  ChevronUp,
+  Flame,
+  Lock,
+  Sparkles,
+  Unlock,
+  X,
+} from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { SUBLEVELS_PER_TIER, TIERS } from "@/lib/gamification";
@@ -104,12 +113,12 @@ export function AvatarProgressCard() {
 
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h2 className="tier-foil-title text-base font-extrabold text-slate-900 dark:text-white sm:text-lg">
+                <h3 className="tier-foil-title text-base font-extrabold text-slate-900 dark:text-white sm:text-lg">
                   {t("prog.tierAndLevel", {
                     tier: t(`prog.tier_${activeTierIndex}`),
                     level: stats.level,
                   })}
-                </h2>
+                </h3>
 
                 {titleBadge && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:border-sky-500/30 dark:bg-blue-950/60 dark:text-sky-300">
@@ -137,8 +146,8 @@ export function AvatarProgressCard() {
             </div>
           </div>
 
-          {/* Direita: Barra única de XP + miniatura inline do próximo Tier + pílulas + gaveta */}
-          <div className="flex flex-col gap-2 sm:min-w-[290px] sm:items-end">
+          {/* Direita: Barra única de XP + miniatura inline do próximo Tier + pílulas + gaveta Detalhes */}
+          <div className="flex flex-col gap-2 sm:min-w-[280px] sm:items-end">
             <div className="w-full space-y-1">
               <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                 <span>{t(stats.levelTitleKey)}</span>
@@ -205,7 +214,7 @@ export function AvatarProgressCard() {
                 className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-slate-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
               >
                 <span>
-                  {drawerOpen ? t("prog.drawerClose") : t("prog.drawerOpen")}
+                  {drawerOpen ? t("prog.detailsClose") : t("prog.detailsOpen")}
                 </span>
                 {drawerOpen ? (
                   <ChevronUp className="h-3 w-3" />
@@ -240,72 +249,185 @@ export function AvatarProgressCard() {
         )}
       </section>
 
-      {/* Gaveta recolhida por padrão (Conquistas & Tiers) */}
+      {/* Gaveta Detalhes recolhida por padrão: Prévia da Próxima Evolução + Subníveis + Camadas */}
       {drawerOpen && (
-        <div className="space-y-4">
-          {/* Prévia da Próxima Evolução + Subníveis */}
-          <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="h-14 w-14 shrink-0 rounded-2xl border border-slate-200 bg-slate-50 p-1.5 dark:border-slate-700 dark:bg-slate-950">
-                  <MascotSvg
-                    stage={nextTier ? nextTier.index : activeTierIndex}
-                  />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">
-                    {nextTier ? t("prog.nextKicker") : t("prog.nextMaxKicker")}
-                  </span>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    {nextTier
-                      ? t(`prog.tier_${nextTier.index}`)
-                      : t("prog.nextMaxTitle", { n: stats.prestigeStars + 1 })}
-                  </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
-                    {nextTier
-                      ? t("prog.nextUnlockDesc", {
-                          layer: t(`prog.layer_${nextTier.index}`),
-                        })
-                      : t("prog.nextMaxDesc")}
-                  </p>
-                </div>
+        <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="h-14 w-14 shrink-0 rounded-2xl border border-slate-200 bg-slate-50 p-1.5 dark:border-slate-700 dark:bg-slate-950">
+                <MascotSvg
+                  stage={nextTier ? nextTier.index : activeTierIndex}
+                />
               </div>
-
-              <div className="space-y-1.5">
-                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  {t("prog.sublevelTxt", {
-                    s: stats.subLevel,
-                    total: SUBLEVELS_PER_TIER,
-                    pct: stats.tierProgressPct,
-                  })}
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400">
+                  {nextTier ? t("prog.nextKicker") : t("prog.nextMaxKicker")}
+                </span>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  {nextTier
+                    ? t(`prog.tier_${nextTier.index}`)
+                    : t("prog.nextMaxTitle", { n: stats.prestigeStars + 1 })}
                 </p>
-                <div className="flex items-center gap-1.5">
-                  {Array.from({ length: SUBLEVELS_PER_TIER }).map((_, idx) => {
-                    const step = idx + 1;
-                    const done = step < stats.subLevel;
-                    const current = step === stats.subLevel;
-                    return (
-                      <span
-                        key={step}
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          current
-                            ? "scale-125 bg-amber-400 shadow-sm"
-                            : done
-                              ? "bg-blue-500 dark:bg-sky-400"
-                              : "bg-slate-200 dark:bg-slate-700"
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {nextTier
+                    ? t("prog.nextUnlockDesc", {
+                        layer: t(`prog.layer_${nextTier.index}`),
+                      })
+                    : t("prog.nextMaxDesc")}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {t("prog.sublevelTxt", {
+                  s: stats.subLevel,
+                  total: SUBLEVELS_PER_TIER,
+                  pct: stats.tierProgressPct,
+                })}
+              </p>
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: SUBLEVELS_PER_TIER }).map((_, idx) => {
+                  const step = idx + 1;
+                  const done = step < stats.subLevel;
+                  const current = step === stats.subLevel;
+                  return (
+                    <span
+                      key={step}
+                      className={`h-2.5 w-2.5 rounded-full ${
+                        current
+                          ? "scale-125 bg-amber-400 shadow-sm"
+                          : done
+                            ? "bg-blue-500 dark:bg-sky-400"
+                            : "bg-slate-200 dark:bg-slate-700"
+                      }`}
+                    />
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          <ProgressionTrackSection />
-          <AchievementsAndCosmeticsSection />
+          <div className="relative z-10 mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3 dark:border-slate-800">
+            {TIERS.slice(0, activeTierIndex + 1).map((tier) => (
+              <span
+                key={tier.id}
+                className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-sky-300"
+              >
+                ✓ {t(`prog.layer_${tier.index}`)}
+              </span>
+            ))}
+          </div>
         </div>
       )}
     </div>
+  );
+}
+
+type HubTab = "summary" | "tiers" | "achievements";
+
+interface PlayerHubModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function PlayerHubModal({ open, onClose }: PlayerHubModalProps) {
+  const { t } = useI18n();
+  const [activeTab, setActiveTab] = useState<HubTab>("summary");
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  if (!open || typeof document === "undefined") return null;
+
+  const tabs: { id: HubTab; label: string }[] = [
+    { id: "summary", label: t("prog.hubTabSummary") },
+    { id: "tiers", label: t("prog.hubTabTiers") },
+    { id: "achievements", label: t("prog.hubTabAchievements") },
+  ];
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="player-hub-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-sm sm:p-5"
+    >
+      <div className="relative flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-2xl dark:border-slate-700 dark:bg-slate-950">
+        {/* Cabeçalho fixo do Popup Hub */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <h2
+              id="player-hub-modal-title"
+              className="tier-foil-title text-lg font-extrabold text-slate-900 dark:text-white sm:text-xl"
+            >
+              {t("prog.hubTitle")}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {t("prog.hubSubtitle")}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div
+              role="tablist"
+              aria-label={t("prog.hubTitle")}
+              className="inline-flex rounded-full border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800"
+            >
+              {tabs.map((tab) => {
+                const selected = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => {
+                      if (!selected) {
+                        playSfx("tab");
+                        setActiveTab(tab.id);
+                      }
+                    }}
+                    className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                      selected
+                        ? "bg-blue-600 text-white shadow-sm dark:bg-sky-400 dark:text-slate-950"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("prog.hubCloseAria")}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Corpo com rolagem interna suave */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          {activeTab === "summary" && <AvatarProgressCard />}
+          {activeTab === "tiers" && <ProgressionTrackSection />}
+          {activeTab === "achievements" && <AchievementsAndCosmeticsSection />}
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 }

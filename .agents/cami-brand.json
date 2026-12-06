@@ -20,7 +20,8 @@
     },
     "avatarCardFormat": "simplified",
     "tierVisualScope": "global-milestones-t2-t4",
-    "sfx": "suave"
+    "sfx": "suave",
+    "topbarMode": "sticky"
   },
   "mappedFiles": {
     "tokens": "src/app/globals.css",
@@ -43,6 +44,8 @@
     "appShell": "src/components/DreamJournalApp.tsx",
     "cecGuide": "src/components/CecGuideContent.tsx",
     "mascot": "src/components/MascotSvg.tsx",
-    "progressionTrack": "src/components/ProgressionTrackAndBadges.tsx"
-  }
+    "progressionTrack": "src/components/ProgressionTrackAndBadges.tsx",
+    "topbar": "src/components/Header.tsx"
+  },
+  "topbarUpdatedAt": "2026-12-06T23:48:13Z"
 }

@@ -7,7 +7,6 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { deleteDreamEntry } from "@/lib/db";
 import { playSfx } from "@/lib/sound-effects";
 import type { DreamEntry } from "@/lib/types";
-import { AvatarProgressCard } from "./AvatarProgressCard";
 import { BookAffiliateBanner } from "./BookAffiliateBanner";
 import { BottomNav, type AppTab } from "./BottomNav";
 import { DreamForm, type SaveCelebration } from "./DreamForm";
@@ -142,10 +141,6 @@ export function DreamJournalApp() {
           >
             {toast}
           </div>
-        )}
-
-        {(activeTab === "diary" || activeTab === "patterns") && (
-          <AvatarProgressCard />
         )}
 
         {activeTab === "diary" && (

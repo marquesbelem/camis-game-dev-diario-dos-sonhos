@@ -138,6 +138,7 @@ interface ProgressionContextValue {
   activeCosmetics: ActiveCosmetics;
   mascotSpeech: { key: string; vars?: Record<string, string | number> };
   toastMessage: string;
+  xpPulse: boolean;
   floatingPills: FloatingXpPill[];
   tierUpCeremony: TierUpCeremony | null;
   confettiEvent: { id: number; tierIndex: number; useSymbols: boolean } | null;
@@ -186,6 +187,7 @@ export function ProgressionProvider({
   }>({ key: "prog.m_welcome" });
   const [tipCounter, setTipCounter] = useState(0);
   const [toastMessage, setToastMessage] = useState("");
+  const [xpPulse, setXpPulse] = useState(false);
   const [floatingPills, setFloatingPills] = useState<FloatingXpPill[]>([]);
   const [tierUpCeremony, setTierUpCeremony] = useState<TierUpCeremony | null>(
     null
@@ -465,6 +467,9 @@ export function ProgressionProvider({
         setTimeout(() => {
           setFloatingPills((prev) => prev.filter((p) => p.id !== id));
         }, 1000);
+
+        setXpPulse(true);
+        setTimeout(() => setXpPulse(false), 750);
       }
 
       if (tierUp && tierUp.nextTierIndex > tierUp.prevTierIndex && !isXpLocked) {
@@ -503,6 +508,7 @@ export function ProgressionProvider({
         activeCosmetics,
         mascotSpeech,
         toastMessage,
+        xpPulse,
         floatingPills,
         tierUpCeremony,
         confettiEvent,

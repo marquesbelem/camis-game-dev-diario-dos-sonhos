@@ -348,6 +348,25 @@ body[data-tier="5"] .camis-avatar-mascot {
   animation: camisFloatUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes camisHudXpPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 var(--tier-glow);
+  }
+  45% {
+    transform: scale(1.08);
+    box-shadow: 0 0 18px var(--tier-glow-strong);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 var(--tier-glow);
+  }
+}
+
+.camis-hud-xp-pulse {
+  animation: camisHudXpPulse 0.65s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tier-foil-title,
   .camis-xp-fill,
@@ -355,6 +374,8 @@ body[data-tier="5"] .camis-avatar-mascot {
   .camis-avatar-aura,
   .camis-avatar-frame,
   .camis-avatar-mascot,
+  .camis-float-xp,
+  .camis-hud-xp-pulse,
   .camis-surface-card::after,
   .camis-subcard::after,
   .camis-hero-card::after {
@@ -362,6 +383,8 @@ body[data-tier="5"] .camis-avatar-mascot {
     transition: none !important;
   }
 
+  .camis-float-xp,
+  .camis-hud-xp-pulse,
   .camis-surface-card::after,
   .camis-subcard::after,
   .camis-hero-card::after {
