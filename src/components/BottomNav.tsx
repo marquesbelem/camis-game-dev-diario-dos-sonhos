@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpen, Compass, HeartHandshake, PlusCircle } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { playSfx } from "@/lib/sound-effects";
 
 export type AppTab = "diary" | "new" | "patterns" | "guide";
@@ -13,13 +14,13 @@ interface BottomNavProps {
 
 const NAV_ITEMS: {
   id: AppTab;
-  label: string;
+  labelKey: string;
   icon: typeof BookOpen;
 }[] = [
-  { id: "diary", label: "Diário", icon: BookOpen },
-  { id: "new", label: "Registrar", icon: PlusCircle },
-  { id: "patterns", label: "Padrões & XP", icon: Compass },
-  { id: "guide", label: "Guia & Apoio", icon: HeartHandshake },
+  { id: "diary", labelKey: "nav.diary", icon: BookOpen },
+  { id: "new", labelKey: "nav.new", icon: PlusCircle },
+  { id: "patterns", labelKey: "nav.patterns", icon: Compass },
+  { id: "guide", labelKey: "nav.guide", icon: HeartHandshake },
 ];
 
 export function BottomNav({
@@ -27,11 +28,13 @@ export function BottomNav({
   onSelectTab,
   pendingReviewCount = 0,
 }: BottomNavProps) {
+  const { t } = useI18n();
+
   return (
     <>
       {/* Navegação em abas para Desktop / Tablet */}
       <nav
-        aria-label="Navegação principal"
+        aria-label={t("nav.mainAria")}
         className="mx-auto hidden w-full max-w-5xl px-4 pt-5 sm:block sm:px-6"
       >
         <div className="inline-flex w-full items-center justify-between gap-2 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -53,7 +56,7 @@ export function BottomNav({
                 }`}
               >
                 <Icon className="h-4 w-4" />
-                <span>{item.label}</span>
+                <span>{t(item.labelKey)}</span>
                 {item.id === "patterns" && pendingReviewCount > 0 && (
                   <span
                     className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
@@ -73,7 +76,7 @@ export function BottomNav({
 
       {/* Barra fixa inferior Mobile-First */}
       <nav
-        aria-label="Menu inferior mobile"
+        aria-label={t("nav.mobileAria")}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/95 sm:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
@@ -101,7 +104,7 @@ export function BottomNav({
                       : ""
                   }`}
                 />
-                <span>{item.label}</span>
+                <span>{t(item.labelKey)}</span>
                 {item.id === "patterns" && pendingReviewCount > 0 && (
                   <span className="absolute right-3 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white dark:bg-sky-400 dark:text-slate-950">
                     {pendingReviewCount}

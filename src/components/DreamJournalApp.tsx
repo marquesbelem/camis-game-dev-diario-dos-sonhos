@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
+import { useState } from "react";
 import { ArrowRight, BookOpenCheck, ShieldCheck } from "lucide-react";
-import { db, deleteDreamEntry } from "@/lib/db";
-import { computeGamificationStats } from "@/lib/gamification";
+import { useI18n } from "@/i18n/I18nProvider";
+import { deleteDreamEntry } from "@/lib/db";
 import { playSfx } from "@/lib/sound-effects";
 import type { DreamEntry } from "@/lib/types";
-import { useTodayDateString } from "@/lib/use-today";
+import { AvatarProgressCard } from "./AvatarProgressCard";
 import { BookAffiliateBanner } from "./BookAffiliateBanner";
 import { BottomNav, type AppTab } from "./BottomNav";
 import { DreamForm, type SaveCelebration } from "./DreamForm";
@@ -17,23 +16,22 @@ import { ExplorerDashboard } from "./ExplorerDashboard";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { PixSupportCard } from "./PixSupportCard";
+import { useProgression } from "./ProgressionProvider";
 
 export function DreamJournalApp() {
+  const { t } = useI18n();
+  const {
+    dreams,
+    stats,
+    activeTierIndex,
+    unlockedTierIndex,
+    isXpLocked,
+    celebrateXpGain,
+  } = useProgression();
+
   const [activeTab, setActiveTab] = useState<AppTab>("diary");
   const [editingDream, setEditingDream] = useState<DreamEntry | null>(null);
   const [toast, setToast] = useState("");
-
-  const todayStr = useTodayDateString();
-  const dreams = useLiveQuery(
-    () => db.dreams.orderBy("dreamDate").reverse().toArray(),
-    [],
-    [] as DreamEntry[]
-  );
-
-  const stats = useMemo(
-    () => computeGamificationStats(dreams, todayStr),
-    [dreams, todayStr]
-  );
 
   function showToast(message: string) {
     setToast(message);
@@ -57,7 +55,7 @@ export function DreamJournalApp() {
   async function handleDeleteDream(id: number) {
     await deleteDreamEntry(id);
     playSfx("delete");
-    showToast("Registro removido do diário local.");
+    showToast(t("toast.deleted"));
   }
 
   function handleSaved(
@@ -68,28 +66,55 @@ export function DreamJournalApp() {
     setEditingDream(null);
     setActiveTab("diary");
 
-    if (celebration?.leveledUpTo || celebration?.unlockedBadgeTitle) {
-      playSfx("achievement");
-      if (celebration.leveledUpTo && celebration.unlockedBadgeTitle) {
+    if (isXpLocked) {
+      playSfx("save");
+      showToast(
+        t("toast.xpLockedSave", {
+          tier: t(`prog.tier_${activeTierIndex}`),
+          maxTier: t(`prog.tier_${unlockedTierIndex}`),
+        })
+      );
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (celebration?.deltaXp && celebration.deltaXp > 0) {
+      celebrateXpGain(
+        celebration.deltaXp,
+        celebration.origin,
+        celebration.tierUp
+      );
+    }
+
+    if (celebration?.leveledUpTo || celebration?.unlockedBadgeTitleKey) {
+      if (!celebration.tierUp) {
+        playSfx("achievement");
+      }
+      if (celebration.leveledUpTo && celebration.unlockedBadgeTitleKey) {
         showToast(
-          `Subiu para o Nível ${celebration.leveledUpTo.level} (${celebration.leveledUpTo.title}) e desbloqueou "${celebration.unlockedBadgeTitle}"!`
+          t("toast.levelAndBadge", {
+            level: celebration.leveledUpTo.level,
+            title: t(celebration.leveledUpTo.titleKey),
+            badge: t(celebration.unlockedBadgeTitleKey),
+          })
         );
       } else if (celebration.leveledUpTo) {
         showToast(
-          `Parabéns! Você alcançou o Nível ${celebration.leveledUpTo.level}: ${celebration.leveledUpTo.title}!`
+          t("toast.levelUp", {
+            level: celebration.leveledUpTo.level,
+            title: t(celebration.leveledUpTo.titleKey),
+          })
         );
-      } else {
+      } else if (celebration.unlockedBadgeTitleKey) {
         showToast(
-          `Conquista desbloqueada: "${celebration.unlockedBadgeTitle}"! Registro salvo.`
+          t("toast.badgeUnlocked", {
+            badge: t(celebration.unlockedBadgeTitleKey),
+          })
         );
       }
     } else {
       playSfx("save");
-      showToast(
-        isEdit
-          ? "Sonho e confirmação atualizados com sucesso!"
-          : "Sonho registrado! Você avançou na sua jornada."
-      );
+      showToast(isEdit ? t("toast.savedEdit") : t("toast.savedNew"));
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -119,25 +144,31 @@ export function DreamJournalApp() {
           </div>
         )}
 
+        {(activeTab === "diary" || activeTab === "patterns") && (
+          <AvatarProgressCard />
+        )}
+
         {activeTab === "diary" && (
           <div className="space-y-6">
             {/* Hero compacto focado no hábito matinal */}
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+              <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-sky-300">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Banco de Dados Local • 100% Privado e Gratuito
+                    {t("diary.badge")}
                   </span>
-                  <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-                    Registre sonhos com discernimento pela Escala CEC
+                  <h1 className="tier-foil-title text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+                    {t("diary.heroTitle")}
                   </h1>
                   <p className="max-w-2xl text-sm text-slate-600 dark:text-slate-300">
-                    Avalie <strong>Clareza</strong>, <strong>Emoção</strong> e{" "}
-                    <strong>Confirmação</strong> em poucos segundos ao acordar.
-                    Inspirado no livro{" "}
-                    <em>Sonhos e Mediunidade na Umbanda</em>, de Rodrigo
-                    Queiroz.
+                    {t("diary.heroDescBefore")}{" "}
+                    <strong>{t("diary.heroClarity")}</strong>,{" "}
+                    <strong>{t("diary.heroEmotion")}</strong> {t("diary.heroAnd")}{" "}
+                    <strong>{t("diary.heroConfirmation")}</strong>{" "}
+                    {t("diary.heroDescMiddle")}{" "}
+                    <em>{t("diary.heroBookTitle")}</em>
+                    {t("diary.heroDescAfter")}
                   </p>
                 </div>
 
@@ -146,7 +177,7 @@ export function DreamJournalApp() {
                   className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 sm:self-center"
                 >
                   <BookOpenCheck className="h-4 w-4 text-blue-600 dark:text-sky-400" />
-                  <span>Como funciona a Escala CEC</span>
+                  <span>{t("diary.heroGuideCta")}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -181,43 +212,40 @@ export function DreamJournalApp() {
           <div className="space-y-6">
             <BookAffiliateBanner />
 
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                Boas práticas de discernimento onírico
-              </h2>
-              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                <li>
-                  • <strong>Consistência matinal:</strong> anote logo ao
-                  acordar em 60 a 90 segundos, mesmo quando lembrar apenas de
-                  fragmentos ou sensações.
-                </li>
-                <li>
-                  • <strong>Bússola dos 3 Cs:</strong> verifique{" "}
-                  <em>Clareza</em> da lembrança, <em>Convergência</em> com
-                  outros sinais da sua semana e <em>Consequência</em> prática
-                  (trouxe paz e ordem?).
-                </li>
-                <li>
-                  • <strong>Validação coletiva e humildade:</strong> sonhos
-                  isolados não devem virar dogmas nem alterar rituais sem
-                  diálogo com pessoas experientes ou com o dirigente do
-                  terreiro.
-                </li>
-              </ul>
-              <div className="mt-5">
-                <Link
-                  href="/guia-escala-cec"
-                  className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-5 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-100 dark:bg-blue-950/70 dark:text-sky-300"
-                >
-                  <span>Ler o Guia Completo da Escala CEC</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+            <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="relative z-10">
+                <h2 className="tier-foil-title text-lg font-bold text-slate-900 dark:text-white">
+                  {t("guideTab.practicesTitle")}
+                </h2>
+                <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  <li>
+                    • <strong>{t("guideTab.practice1Title")}</strong>{" "}
+                    {t("guideTab.practice1Body")}
+                  </li>
+                  <li>
+                    • <strong>{t("guideTab.practice2Title")}</strong>{" "}
+                    {t("guideTab.practice2Body")}
+                  </li>
+                  <li>
+                    • <strong>{t("guideTab.practice3Title")}</strong>{" "}
+                    {t("guideTab.practice3Body")}
+                  </li>
+                </ul>
+                <div className="mt-5">
+                  <Link
+                    href="/guia-escala-cec"
+                    className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-5 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-100 dark:bg-blue-950/70 dark:text-sky-300"
+                  >
+                    <span>{t("guideTab.fullGuideCta")}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
             </section>
-
-            <PixSupportCard />
           </div>
         )}
+
+        <PixSupportCard />
       </main>
 
       <Footer />

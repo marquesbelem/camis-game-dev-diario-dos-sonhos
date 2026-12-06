@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, MoreVertical, PlusSquare, Share, ShieldCheck, X } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { AppLogo } from "./AppLogo";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -22,6 +23,7 @@ declare global {
 const DISMISS_STORAGE_KEY = "diario-sonhos-install-dismissed-session";
 
 export function MobileInstallPrompt() {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
   const [deferredPrompt, setDeferredPrompt] =
@@ -151,13 +153,13 @@ export function MobileInstallPrompt() {
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/80 dark:text-sky-300">
                 <ShieldCheck className="h-3 w-3 shrink-0" />
-                App Gratuito • Offline
+                {t("pwa.badge")}
               </span>
               <h2
                 id="pwa-install-title"
                 className="mt-1 truncate text-sm font-extrabold text-slate-900 dark:text-white"
               >
-                Instalar Diário dos Sonhos
+                {t("pwa.title")}
               </h2>
             </div>
           </div>
@@ -165,7 +167,7 @@ export function MobileInstallPrompt() {
           <button
             type="button"
             onClick={handleDismiss}
-            aria-label="Fechar aviso de instalação"
+            aria-label={t("pwa.closeAria")}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -173,8 +175,7 @@ export function MobileInstallPrompt() {
         </div>
 
         <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          Adicione à sua tela inicial para abrir em 1 toque logo ao acordar,
-          funcionar offline e manter seus registros salvos no aparelho.
+          {t("pwa.desc")}
         </p>
 
         {isIOS ? (
@@ -183,24 +184,20 @@ export function MobileInstallPrompt() {
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-sky-300">
                 <Share className="h-3.5 w-3.5" />
               </span>
-              <span>
-                1. Toque em <strong>Compartilhar</strong> na barra do navegador
-              </span>
+              <span>{t("pwa.iosStep1")}</span>
             </p>
             <p className="flex items-center gap-2 font-medium">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-sky-300">
                 <PlusSquare className="h-3.5 w-3.5" />
               </span>
-              <span>
-                2. Escolha <strong>Adicionar à Tela de Início</strong>
-              </span>
+              <span>{t("pwa.iosStep2")}</span>
             </p>
             <button
               type="button"
               onClick={handleDismiss}
               className="mt-1 w-full rounded-full bg-blue-600 py-2 text-xs font-bold text-white transition hover:bg-blue-700 dark:bg-sky-400 dark:text-slate-950"
             >
-              Entendi
+              {t("pwa.iosAck")}
             </button>
           </div>
         ) : (
@@ -208,11 +205,7 @@ export function MobileInstallPrompt() {
             {showManualFallback && (
               <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-200">
                 <MoreVertical className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                <p>
-                  Toque no menu <strong>⋮</strong> do navegador e selecione{" "}
-                  <strong>Instalar aplicativo</strong> ou{" "}
-                  <strong>Adicionar à tela inicial</strong>.
-                </p>
+                <p>{t("pwa.manualHint")}</p>
               </div>
             )}
 
@@ -222,7 +215,7 @@ export function MobileInstallPrompt() {
                 onClick={handleDismiss}
                 className="rounded-full border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
               >
-                Agora não
+                {t("pwa.later")}
               </button>
               <button
                 type="button"
@@ -230,7 +223,7 @@ export function MobileInstallPrompt() {
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" />
-                <span>Instalar aplicativo</span>
+                <span>{t("pwa.install")}</span>
               </button>
             </div>
           </>

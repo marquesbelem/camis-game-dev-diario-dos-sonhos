@@ -1,27 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Bungee, Raleway, Ubuntu } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { MobileInstallPrompt } from "@/components/MobileInstallPrompt";
+import { ProgressionProvider } from "@/components/ProgressionProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { VisualProgressionLayer } from "@/components/VisualProgressionLayer";
 import { SITE_CONFIG } from "@/config/site";
+import { I18nProvider } from "@/i18n/I18nProvider";
 import { Analytics } from "@vercel/analytics/next";
 
-const raleway = Raleway({
+const raleway = localFont({
+  src: "./fonts/Raleway-VariableFont_wght.ttf",
   variable: "--font-raleway",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const ubuntu = Ubuntu({
+const ubuntu = localFont({
+  src: [
+    { path: "./fonts/Ubuntu-Regular.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/Ubuntu-Medium.ttf", weight: "500", style: "normal" },
+    { path: "./fonts/Ubuntu-Bold.ttf", weight: "700", style: "normal" },
+  ],
   variable: "--font-ubuntu",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  display: "swap",
 });
 
-const bungee = Bungee({
+const bungee = localFont({
+  src: "./fonts/Bungee-Regular.ttf",
   variable: "--font-bungee",
-  subsets: ["latin"],
-  weight: ["400"],
+  weight: "400",
+  display: "swap",
 });
 
 export const viewport: Viewport = {
@@ -102,8 +111,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         <ThemeProvider>
-          {children}
-          <MobileInstallPrompt />
+          <I18nProvider>
+            <ProgressionProvider>
+              <VisualProgressionLayer />
+              <div className="relative z-10 flex min-h-full flex-1 flex-col">
+                {children}
+                <MobileInstallPrompt />
+              </div>
+            </ProgressionProvider>
+          </I18nProvider>
         </ThemeProvider>
         <Analytics />
       </body>
