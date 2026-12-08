@@ -11,6 +11,7 @@ import {
   AchievementsAndCosmeticsSection,
   ProgressionTrackSection,
 } from "./ProgressionTrackAndBadges";
+import { CardCrestWatermark } from "./VisualProgressionLayer";
 
 interface ExplorerDashboardProps {
   stats: GamificationStats;
@@ -62,10 +63,11 @@ export function ExplorerDashboard({
     <div className="space-y-5">
       {/* Radar de Revisão (3 a 7 dias) */}
       <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <CardCrestWatermark />
         <div className="relative z-10">
           <div className="flex items-center gap-2">
             <History className="h-5 w-5 text-blue-600 dark:text-sky-400" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
               {t("explorer.radarTitle")}
             </h3>
           </div>
@@ -74,7 +76,7 @@ export function ExplorerDashboard({
           </p>
 
           {stats.pendingReviewDreams.length === 0 ? (
-            <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-xs font-medium text-slate-600 dark:bg-slate-950 dark:text-slate-400">
+            <p className="camis-subcard mt-4 rounded-2xl border border-slate-200/70 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
               {t("explorer.radarEmpty")}
             </p>
           ) : (
@@ -115,7 +117,7 @@ export function ExplorerDashboard({
           <div className="relative z-10">
             <div className="flex items-center gap-2">
               <Compass className="h-5 w-5 text-blue-600 dark:text-sky-400" />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
                 {t("explorer.symbolsTitle")}
               </h3>
             </div>
@@ -143,7 +145,7 @@ export function ExplorerDashboard({
 
         <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div className="relative z-10">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
               {t("explorer.cecDistTitle")}
             </h3>
             <div className="mt-4 space-y-3 text-xs">
@@ -198,7 +200,7 @@ export function ExplorerDashboard({
       <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
               {t("explorer.backupTitle")}
             </h3>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">

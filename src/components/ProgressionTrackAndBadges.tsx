@@ -22,7 +22,7 @@ export function ProgressionTrackSection() {
       <div className="relative z-10">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
               {t("prog.tiersTitle")}
             </h3>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
@@ -136,7 +136,7 @@ export function AchievementsAndCosmeticsSection() {
           <div>
             <div className="flex items-center gap-2">
               <Trophy className="h-5 w-5 text-amber-500" />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
                 {t("prog.achsTitle")}
               </h3>
             </div>

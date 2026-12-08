@@ -27,6 +27,19 @@ import { useTodayDateString } from "@/lib/use-today";
 const PROG_STORAGE_KEY = "diario-sonhos-progression-v1";
 const PROG_CHANGE_EVENT = "diario-sonhos-progression-change";
 
+export type TierVisualScope =
+  | "global-progressive-t0"
+  | "global-milestones-t2-t4"
+  | "avatar-only";
+
+export const TIER_VISUAL_SCOPE: TierVisualScope = "global-progressive-t0";
+
+const FX_SCOPE_ATTR_MAP: Record<TierVisualScope, string> = {
+  "global-progressive-t0": "global-t0",
+  "global-milestones-t2-t4": "global-milestone",
+  "avatar-only": "avatar-only",
+};
+
 interface PersistedProgressionState {
   highWaterXp: number;
   pinnedTierIndex: number | null;
@@ -242,7 +255,7 @@ export function ProgressionProvider({
     const tier = TIERS[activeTierIndex] ?? TIERS[0];
     const body = document.body;
     body.dataset.tier = String(activeTierIndex);
-    body.dataset.fxScope = "global-milestone";
+    body.dataset.fxScope = FX_SCOPE_ATTR_MAP[TIER_VISUAL_SCOPE];
     body.dataset.cursorFx = String(persisted.cursorFx);
     body.dataset.goal = rawStats.goalState;
     body.style.setProperty("--tier-primary", tier.colors[0]);

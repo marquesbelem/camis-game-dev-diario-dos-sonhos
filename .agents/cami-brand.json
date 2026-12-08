@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "skillPath": ".agents/plugins/cami-brand-identity",
-  "appliedCommit": "6d94dae6fa6d79ff34f80b110c83f183c431b153",
-  "appliedAt": "2026-12-06T22:56:39Z",
+  "appliedCommit": "7b93c988de1d01d414bf4a8853b30c7424e02aa5",
+  "appliedAt": "2026-12-08T20:39:33Z",
   "stack": "nextjs-tailwind",
   "decisions": {
     "theme": "unity-dark-blue",
@@ -19,7 +19,7 @@
       "ioHorde": false
     },
     "avatarCardFormat": "simplified",
-    "tierVisualScope": "global-milestones-t2-t4",
+    "tierVisualScope": "global-progressive-t0",
     "sfx": "suave",
     "topbarMode": "sticky"
   },
@@ -45,7 +45,14 @@
     "cecGuide": "src/components/CecGuideContent.tsx",
     "mascot": "src/components/MascotSvg.tsx",
     "progressionTrack": "src/components/ProgressionTrackAndBadges.tsx",
-    "topbar": "src/components/Header.tsx"
+    "topbar": "src/components/Header.tsx",
+    "dreamCard": "src/components/DreamCard.tsx",
+    "dreamList": "src/components/DreamList.tsx",
+    "dreamForm": "src/components/DreamForm.tsx",
+    "bookBanner": "src/components/BookAffiliateBanner.tsx",
+    "mobileInstallPrompt": "src/components/MobileInstallPrompt.tsx",
+    "bottomNav": "src/components/BottomNav.tsx"
   },
-  "topbarUpdatedAt": "2026-12-06T23:48:13Z"
+  "topbarUpdatedAt": "2026-12-06T23:48:13Z",
+  "appliedDirtyHash": "585a37f97e824fdf"
 }

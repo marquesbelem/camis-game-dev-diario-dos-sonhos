@@ -94,13 +94,44 @@ h1, h2, h3, h4 {
 }
 
 /* ==========================================================================
-   Camis GameDev · Alcance Global por Marcos (T2 Ouro Foil / T4 Diamante Spotlight+Sheen)
+   Camis GameDev · Alcance Global na UI (Global T0+ & Marcos T2/T4)
    ========================================================================== */
 .camis-surface-card,
 .camis-subcard,
 .camis-hero-card {
+  --camis-card-bg: var(--surface);
   position: relative;
   overflow: hidden;
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.22s ease;
+}
+
+.camis-surface-card--muted {
+  --camis-card-bg: var(--surface-muted);
+}
+
+.camis-surface-card--tinted {
+  --camis-card-bg: var(--surface);
+}
+
+.camis-card-crest {
+  pointer-events: none;
+  position: absolute;
+  right: 1rem;
+  bottom: 0.75rem;
+  z-index: 0;
+  height: 3.5rem;
+  width: 3.5rem;
+  transform: rotate(-12deg);
+  opacity: 0.14;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  filter: drop-shadow(0 0 10px var(--tier-glow));
+}
+
+.dark .camis-card-crest {
+  opacity: 0.2;
 }
 
 /* Cursor Spotlight radial (::before) e Feixe Sheen diagonal (::after) */
@@ -142,17 +173,149 @@ h1, h2, h3, h4 {
   transition: transform 0.8s ease, opacity 0.25s ease;
 }
 
-/* No modo Global por Marcos (global-milestone):
-   - Tiers 0..3 mantêm .camis-surface-card e .camis-subcard limpos e sem spotlight/sheen
-   - Tiers 4..5 despertam bordas de tier + Cursor Spotlight + Card Sheen */
-body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card,
-body[data-fx-scope="global-milestone"][data-tier="5"] .camis-surface-card {
-  border-color: color-mix(in srgb, var(--tier-secondary) 42%, var(--border-subtle));
+/* Global Progressivo desde o Tier 0 (global-t0) */
+body[data-fx-scope="global-t0"][data-tier="0"] .camis-surface-card {
+  border-color: color-mix(in srgb, var(--tier-secondary) 32%, var(--border-subtle));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 10px 28px var(--tier-glow);
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 10px 26px -8px color-mix(in srgb, var(--tier-glow) 65%, rgba(15, 23, 42, 0.08));
 }
 
+body[data-fx-scope="global-t0"][data-tier="0"] .camis-surface-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--tier-secondary) 58%, var(--border-subtle));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 14px 30px -8px var(--tier-glow);
+}
+
+body[data-fx-scope="global-t0"][data-tier="0"] .camis-subcard {
+  border-color: color-mix(in srgb, var(--tier-secondary) 26%, var(--border-subtle));
+}
+
+body[data-fx-scope="global-t0"][data-tier="0"] .camis-surface-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="0"] .camis-subcard:hover::before,
+body[data-fx-scope="global-t0"][data-tier="0"] .camis-hero-card:hover::before {
+  opacity: 0.55;
+}
+
+/* Borda em gradiente tricolor 1.5px + Triple-Layer Glow:
+   - global-t0: Tiers 1..4
+   - global-milestone: Tiers 2..4 */
+body[data-fx-scope="global-t0"][data-tier="1"] .camis-surface-card,
+body[data-fx-scope="global-t0"][data-tier="2"] .camis-surface-card,
+body[data-fx-scope="global-t0"][data-tier="3"] .camis-surface-card,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-surface-card,
+body[data-fx-scope="global-milestone"][data-tier="2"] .camis-surface-card,
+body[data-fx-scope="global-milestone"][data-tier="3"] .camis-surface-card,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(var(--camis-card-bg, var(--surface)), var(--camis-card-bg, var(--surface))) padding-box,
+    linear-gradient(135deg, var(--tier-primary), var(--tier-secondary), var(--tier-tertiary)) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 28px -6px var(--tier-glow),
+    0 0 18px color-mix(in srgb, var(--tier-tertiary) 18%, transparent);
+}
+
+body[data-fx-scope="global-t0"][data-tier="1"] .camis-surface-card--tinted,
+body[data-fx-scope="global-t0"][data-tier="2"] .camis-surface-card--tinted,
+body[data-fx-scope="global-t0"][data-tier="3"] .camis-surface-card--tinted,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-surface-card--tinted,
+body[data-fx-scope="global-milestone"][data-tier="2"] .camis-surface-card--tinted,
+body[data-fx-scope="global-milestone"][data-tier="3"] .camis-surface-card--tinted,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card--tinted {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 7%, var(--surface)), var(--surface) 55%, color-mix(in srgb, var(--tier-tertiary) 10%, var(--surface))) padding-box,
+    linear-gradient(135deg, var(--tier-primary), var(--tier-secondary), var(--tier-tertiary)) border-box;
+}
+
+.dark body[data-fx-scope="global-t0"][data-tier="1"] .camis-surface-card--tinted,
+.dark body[data-fx-scope="global-t0"][data-tier="2"] .camis-surface-card--tinted,
+.dark body[data-fx-scope="global-t0"][data-tier="3"] .camis-surface-card--tinted,
+.dark body[data-fx-scope="global-t0"][data-tier="4"] .camis-surface-card--tinted,
+.dark body[data-fx-scope="global-milestone"][data-tier="2"] .camis-surface-card--tinted,
+.dark body[data-fx-scope="global-milestone"][data-tier="3"] .camis-surface-card--tinted,
+.dark body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card--tinted {
+  background:
+    linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--primary) 12%, var(--surface))) padding-box,
+    linear-gradient(135deg, var(--tier-primary), var(--tier-secondary), var(--tier-tertiary)) border-box;
+}
+
+/* Tier 5 (Lendário): Borda Supernova multicor */
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-surface-card,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-surface-card {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(var(--camis-card-bg, var(--surface)), var(--camis-card-bg, var(--surface))) padding-box,
+    linear-gradient(135deg, #FDE047, #22D3EE, #3B82F6, #A855F7, #EC4899, #F59E0B) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 14px 36px -6px rgba(124, 58, 237, 0.26),
+    0 0 26px rgba(34, 211, 238, 0.22);
+}
+
+body[data-fx-scope="global-t0"][data-tier="1"] .camis-surface-card:hover,
+body[data-fx-scope="global-t0"][data-tier="2"] .camis-surface-card:hover,
+body[data-fx-scope="global-t0"][data-tier="3"] .camis-surface-card:hover,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-surface-card:hover,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-surface-card:hover,
+body[data-fx-scope="global-milestone"][data-tier="2"] .camis-surface-card:hover,
+body[data-fx-scope="global-milestone"][data-tier="3"] .camis-surface-card:hover,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card:hover,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-surface-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 14px 34px -6px var(--tier-glow-strong),
+    0 0 22px color-mix(in srgb, var(--tier-tertiary) 26%, transparent);
+}
+
+/* Subcards evolutivos */
+body[data-fx-scope="global-t0"][data-tier="1"] .camis-subcard,
+body[data-fx-scope="global-t0"][data-tier="2"] .camis-subcard,
+body[data-fx-scope="global-t0"][data-tier="3"] .camis-subcard,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-subcard,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-subcard,
+body[data-fx-scope="global-milestone"][data-tier="2"] .camis-subcard,
+body[data-fx-scope="global-milestone"][data-tier="3"] .camis-subcard,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-subcard,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-subcard {
+  border-color: color-mix(in srgb, var(--tier-secondary) 42%, var(--border-subtle));
+}
+
+body[data-fx-scope="global-t0"][data-tier="1"] .camis-subcard:hover,
+body[data-fx-scope="global-t0"][data-tier="2"] .camis-subcard:hover,
+body[data-fx-scope="global-t0"][data-tier="3"] .camis-subcard:hover,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-subcard:hover,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-subcard:hover,
+body[data-fx-scope="global-milestone"][data-tier="2"] .camis-subcard:hover,
+body[data-fx-scope="global-milestone"][data-tier="3"] .camis-subcard:hover,
+body[data-fx-scope="global-milestone"][data-tier="4"] .camis-subcard:hover,
+body[data-fx-scope="global-milestone"][data-tier="5"] .camis-subcard:hover {
+  border-color: var(--tier-secondary);
+  box-shadow: 0 6px 20px -6px var(--tier-glow);
+}
+
+/* Cursor Spotlight radial no hover:
+   - global-t0: Tiers 1..5 (opacity 1; Tier 0 já tem 0.55 acima)
+   - global-milestone: Tiers 4..5 */
+body[data-fx-scope="global-t0"][data-tier="1"] .camis-surface-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="2"] .camis-surface-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="3"] .camis-surface-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-surface-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-surface-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="1"] .camis-subcard:hover::before,
+body[data-fx-scope="global-t0"][data-tier="2"] .camis-subcard:hover::before,
+body[data-fx-scope="global-t0"][data-tier="3"] .camis-subcard:hover::before,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-subcard:hover::before,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-subcard:hover::before,
+body[data-fx-scope="global-t0"][data-tier="1"] .camis-hero-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="2"] .camis-hero-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="3"] .camis-hero-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-hero-card:hover::before,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-hero-card:hover::before,
 body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card:hover::before,
 body[data-fx-scope="global-milestone"][data-tier="5"] .camis-surface-card:hover::before,
 body[data-fx-scope="global-milestone"][data-tier="4"] .camis-subcard:hover::before,
@@ -162,6 +325,13 @@ body[data-fx-scope="global-milestone"][data-tier="5"] .camis-hero-card:hover::be
   opacity: 1;
 }
 
+/* Card Sheen diagonal nos Tiers 4..5 */
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-surface-card:hover::after,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-surface-card:hover::after,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-subcard:hover::after,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-subcard:hover::after,
+body[data-fx-scope="global-t0"][data-tier="4"] .camis-hero-card:hover::after,
+body[data-fx-scope="global-t0"][data-tier="5"] .camis-hero-card:hover::after,
 body[data-fx-scope="global-milestone"][data-tier="4"] .camis-surface-card:hover::after,
 body[data-fx-scope="global-milestone"][data-tier="5"] .camis-surface-card:hover::after,
 body[data-fx-scope="global-milestone"][data-tier="4"] .camis-subcard:hover::after,
@@ -183,13 +353,37 @@ body[data-cursor-fx="false"] .camis-hero-card::after {
   opacity: 0 !important;
 }
 
-/* Foil Shimmer em Títulos: desperta no Tier 2 (Ouro) em diante */
+/* Foil Shimmer em Títulos: Global T0+ (Tier 0+) e Marcos T2/T4 (Tier 2+) */
 @keyframes camisFoilShine {
   to {
     background-position: -230% 0;
   }
 }
 
+body[data-fx-scope="global-t0"][data-tier="0"] .tier-foil-title {
+  background: linear-gradient(110deg, #9a3412 10%, #c2410c 52%, #b45309 95%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dark body[data-fx-scope="global-t0"][data-tier="0"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #fdba74 10%, #fb7185 55%, #fde047 95%);
+}
+
+body[data-fx-scope="global-t0"][data-tier="1"] .tier-foil-title {
+  background: linear-gradient(110deg, #1d4ed8 10%, #0284c7 50%, #7c3aed 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: camisFoilShine 4.5s linear infinite;
+}
+.dark body[data-fx-scope="global-t0"][data-tier="1"] .tier-foil-title {
+  background-image: linear-gradient(110deg, #93c5fd 10%, #38bdf8 50%, #c4b5fd 90%);
+}
+
+body[data-fx-scope="global-t0"][data-tier="2"] .tier-foil-title,
 body[data-fx-scope="global-milestone"][data-tier="2"] .tier-foil-title {
   background: linear-gradient(110deg, #92400e 10%, #b45309 48%, #be123c 90%);
   background-size: 220% 100%;
@@ -198,10 +392,12 @@ body[data-fx-scope="global-milestone"][data-tier="2"] .tier-foil-title {
   color: transparent;
   animation: camisFoilShine 3.8s linear infinite;
 }
+.dark body[data-fx-scope="global-t0"][data-tier="2"] .tier-foil-title,
 .dark body[data-fx-scope="global-milestone"][data-tier="2"] .tier-foil-title {
   background-image: linear-gradient(110deg, #fde047 10%, #facc15 48%, #fb7185 90%);
 }
 
+body[data-fx-scope="global-t0"][data-tier="3"] .tier-foil-title,
 body[data-fx-scope="global-milestone"][data-tier="3"] .tier-foil-title {
   background: linear-gradient(110deg, #0e7490 10%, #1d4ed8 50%, #6d28d9 90%);
   background-size: 220% 100%;
@@ -210,10 +406,12 @@ body[data-fx-scope="global-milestone"][data-tier="3"] .tier-foil-title {
   color: transparent;
   animation: camisFoilShine 3.5s linear infinite;
 }
+.dark body[data-fx-scope="global-t0"][data-tier="3"] .tier-foil-title,
 .dark body[data-fx-scope="global-milestone"][data-tier="3"] .tier-foil-title {
   background-image: linear-gradient(110deg, #67e8f9 10%, #38bdf8 50%, #c084fc 90%);
 }
 
+body[data-fx-scope="global-t0"][data-tier="4"] .tier-foil-title,
 body[data-fx-scope="global-milestone"][data-tier="4"] .tier-foil-title {
   background: linear-gradient(110deg, #0369a1 10%, #4338ca 50%, #be185d 90%);
   background-size: 220% 100%;
@@ -222,10 +420,12 @@ body[data-fx-scope="global-milestone"][data-tier="4"] .tier-foil-title {
   color: transparent;
   animation: camisFoilShine 3.2s linear infinite;
 }
+.dark body[data-fx-scope="global-t0"][data-tier="4"] .tier-foil-title,
 .dark body[data-fx-scope="global-milestone"][data-tier="4"] .tier-foil-title {
   background-image: linear-gradient(110deg, #67e8f9 10%, #a5b4fc 50%, #f472b6 90%);
 }
 
+body[data-fx-scope="global-t0"][data-tier="5"] .tier-foil-title,
 body[data-fx-scope="global-milestone"][data-tier="5"] .tier-foil-title {
   background: linear-gradient(110deg, #b45309 0%, #0369a1 25%, #be123c 50%, #6d28d9 75%, #b45309 100%);
   background-size: 220% 100%;
@@ -234,6 +434,7 @@ body[data-fx-scope="global-milestone"][data-tier="5"] .tier-foil-title {
   color: transparent;
   animation: camisFoilShine 2.9s linear infinite;
 }
+.dark body[data-fx-scope="global-t0"][data-tier="5"] .tier-foil-title,
 .dark body[data-fx-scope="global-milestone"][data-tier="5"] .tier-foil-title {
   background-image: linear-gradient(110deg, #fde047 0%, #22d3ee 25%, #fb7185 50%, #c084fc 75%, #fef08a 100%);
 }
@@ -391,6 +592,7 @@ body[data-tier="5"] .camis-avatar-mascot {
     display: none !important;
   }
 
+  body[data-fx-scope="global-t0"] .tier-foil-title,
   body[data-fx-scope="global-milestone"][data-tier="2"] .tier-foil-title,
   body[data-fx-scope="global-milestone"][data-tier="3"] .tier-foil-title,
   body[data-fx-scope="global-milestone"][data-tier="4"] .tier-foil-title,

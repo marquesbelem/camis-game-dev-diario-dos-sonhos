@@ -16,6 +16,7 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { PixSupportCard } from "./PixSupportCard";
 import { useProgression } from "./ProgressionProvider";
+import { CardCrestWatermark } from "./VisualProgressionLayer";
 
 export function DreamJournalApp() {
   const { t } = useI18n();
@@ -147,6 +148,7 @@ export function DreamJournalApp() {
           <div className="space-y-6">
             {/* Hero compacto focado no hábito matinal */}
             <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+              <CardCrestWatermark />
               <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-sky-300">
@@ -208,6 +210,7 @@ export function DreamJournalApp() {
             <BookAffiliateBanner />
 
             <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <CardCrestWatermark />
               <div className="relative z-10">
                 <h2 className="tier-foil-title text-lg font-bold text-slate-900 dark:text-white">
                   {t("guideTab.practicesTitle")}

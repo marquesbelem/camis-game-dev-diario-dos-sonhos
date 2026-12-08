@@ -37,7 +37,7 @@ export function BottomNav({
         aria-label={t("nav.mainAria")}
         className="mx-auto hidden w-full max-w-5xl px-4 pt-5 sm:block sm:px-6"
       >
-        <div className="inline-flex w-full items-center justify-between gap-2 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="camis-surface-card inline-flex w-full items-center justify-between gap-2 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;

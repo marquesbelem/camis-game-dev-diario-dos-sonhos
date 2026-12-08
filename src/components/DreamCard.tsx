@@ -15,6 +15,7 @@ import { isPendingSevenDayReview } from "@/lib/gamification";
 import { playSfx } from "@/lib/sound-effects";
 import type { DreamEntry } from "@/lib/types";
 import { useTodayDateString } from "@/lib/use-today";
+import { CardCrestWatermark } from "./VisualProgressionLayer";
 
 interface DreamCardProps {
   dream: DreamEntry;
@@ -84,7 +85,8 @@ export function DreamCard({ dream, onEdit, onDelete }: DreamCardProps) {
   }
 
   return (
-    <article className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-500/40">
+    <article className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition dark:border-slate-800 dark:bg-slate-900">
+      <CardCrestWatermark />
       <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -104,7 +106,7 @@ export function DreamCard({ dream, onEdit, onDelete }: DreamCardProps) {
               </span>
             )}
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+          <h3 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white sm:text-lg">
             {dream.title}
           </h3>
         </div>
@@ -154,7 +156,7 @@ export function DreamCard({ dream, onEdit, onDelete }: DreamCardProps) {
       )}
 
       {expanded && (
-        <div className="camis-subcard relative z-10 mt-4 space-y-2.5 rounded-2xl bg-slate-50 p-4 text-xs text-slate-700 dark:bg-slate-950/80 dark:text-slate-300">
+        <div className="camis-subcard relative z-10 mt-4 space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50 p-4 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950/80 dark:text-slate-300">
           {dream.wakeFeelings.length > 0 && (
             <p>
               <strong>{t("card.wakeFeelings")}</strong>{" "}

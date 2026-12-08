@@ -146,8 +146,8 @@ export function MobileInstallPrompt() {
       aria-labelledby="pwa-install-title"
       className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 px-3 sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-sm sm:px-0"
     >
-      <div className="overflow-hidden rounded-3xl border border-blue-200/90 bg-white/98 p-4 shadow-[0_20px_50px_rgba(15,23,42,0.22)] backdrop-blur-md dark:border-sky-500/35 dark:bg-slate-900/98">
-        <div className="flex items-start justify-between gap-3">
+      <div className="camis-surface-card overflow-hidden rounded-3xl border border-blue-200/90 bg-white/98 p-4 shadow-[0_20px_50px_rgba(15,23,42,0.22)] backdrop-blur-md dark:border-sky-500/35 dark:bg-slate-900/98">
+        <div className="relative z-10 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <AppLogo size={46} className="shrink-0 drop-shadow-sm" />
             <div className="min-w-0">
@@ -157,7 +157,7 @@ export function MobileInstallPrompt() {
               </span>
               <h2
                 id="pwa-install-title"
-                className="mt-1 truncate text-sm font-extrabold text-slate-900 dark:text-white"
+                className="tier-foil-title mt-1 truncate text-sm font-extrabold text-slate-900 dark:text-white"
               >
                 {t("pwa.title")}
               </h2>
@@ -174,12 +174,12 @@ export function MobileInstallPrompt() {
           </button>
         </div>
 
-        <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="relative z-10 mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
           {t("pwa.desc")}
         </p>
 
         {isIOS ? (
-          <div className="mt-3 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+          <div className="camis-subcard relative z-10 mt-3 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
             <p className="flex items-center gap-2 font-medium">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-sky-300">
                 <Share className="h-3.5 w-3.5" />
@@ -203,13 +203,13 @@ export function MobileInstallPrompt() {
         ) : (
           <>
             {showManualFallback && (
-              <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-200">
+              <div className="camis-subcard relative z-10 mt-3 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-200">
                 <MoreVertical className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 <p>{t("pwa.manualHint")}</p>
               </div>
             )}
 
-            <div className="mt-3.5 flex items-center gap-2">
+            <div className="relative z-10 mt-3.5 flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleDismiss}
