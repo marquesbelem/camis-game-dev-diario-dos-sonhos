@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, BookOpenCheck, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  BookOpenCheck,
+  Compass,
+  Flame,
+  History,
+  PlusCircle,
+  ShieldCheck,
+} from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { deleteDreamEntry } from "@/lib/db";
 import { playSfx } from "@/lib/sound-effects";
@@ -10,7 +19,7 @@ import type { DreamEntry } from "@/lib/types";
 import { BookAffiliateBanner } from "./BookAffiliateBanner";
 import { BottomNav, type AppTab } from "./BottomNav";
 import { DreamForm, type SaveCelebration } from "./DreamForm";
-import { DreamList } from "./DreamList";
+import { DreamList, type FilterOption } from "./DreamList";
 import { ExplorerDashboard } from "./ExplorerDashboard";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -19,7 +28,7 @@ import { useProgression } from "./ProgressionProvider";
 import { CardCrestWatermark } from "./VisualProgressionLayer";
 
 export function DreamJournalApp() {
-  const { t } = useI18n();
+  const { t, formatNumber } = useI18n();
   const {
     dreams,
     stats,
@@ -30,8 +39,16 @@ export function DreamJournalApp() {
   } = useProgression();
 
   const [activeTab, setActiveTab] = useState<AppTab>("diary");
+  const [diaryFilter, setDiaryFilter] = useState<FilterOption>("all");
   const [editingDream, setEditingDream] = useState<DreamEntry | null>(null);
   const [toast, setToast] = useState("");
+
+  function handleOpenDiaryWithFilter(nextFilter: FilterOption) {
+    setEditingDream(null);
+    setDiaryFilter(nextFilter);
+    setActiveTab("diary");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   function showToast(message: string) {
     setToast(message);
@@ -149,7 +166,7 @@ export function DreamJournalApp() {
             {/* Hero compacto focado no hábito matinal */}
             <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
               <CardCrestWatermark />
-              <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-sky-300">
                     <ShieldCheck className="h-3.5 w-3.5" />
@@ -169,19 +186,132 @@ export function DreamJournalApp() {
                   </p>
                 </div>
 
-                <Link
-                  href="/guia-escala-cec"
-                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 sm:self-center"
-                >
-                  <BookOpenCheck className="h-4 w-4 text-blue-600 dark:text-sky-400" />
-                  <span>{t("diary.heroGuideCta")}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center lg:shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx("clique");
+                      handleSelectTab("new");
+                    }}
+                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400"
+                  >
+                    <PlusCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>{t("dash.heroPrimaryCta")}</span>
+                  </button>
+                  <Link
+                    href="/guia-escala-cec"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                  >
+                    <BookOpenCheck className="h-4 w-4 text-blue-600 dark:text-sky-400" />
+                    <span>{t("diary.heroGuideCta")}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
+
+              {dreams.length > 0 && (
+                <div className="relative z-10 mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 sm:grid-cols-4 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx("chip");
+                      setDiaryFilter("all");
+                    }}
+                    className="camis-subcard rounded-2xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-left transition hover:bg-slate-100/80 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:bg-slate-900"
+                  >
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <BookOpen
+                        className="h-3.5 w-3.5 text-blue-600 dark:text-sky-400"
+                        aria-hidden="true"
+                      />
+                      <span>{t("dash.quickTotalLabel")}</span>
+                    </span>
+                    <span className="mt-0.5 block text-xs font-bold text-slate-900 dark:text-white">
+                      {t("dash.quickTotalSub", {
+                        n: formatNumber(stats.totalDreams),
+                      })}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx("tab");
+                      handleSelectTab("patterns");
+                    }}
+                    className="camis-subcard rounded-2xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-left transition hover:bg-slate-100/80 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:bg-slate-900"
+                  >
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <Flame
+                        className="h-3.5 w-3.5 text-[#FFA300]"
+                        aria-hidden="true"
+                      />
+                      <span>{t("dash.quickStreakLabel")}</span>
+                    </span>
+                    <span className="mt-0.5 block text-xs font-bold text-slate-900 dark:text-white">
+                      {stats.currentStreak}d ·{" "}
+                      {t("dash.quickStreakSub", { best: stats.bestStreak })}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx("chip");
+                      setDiaryFilter("pending");
+                    }}
+                    className={`camis-subcard rounded-2xl border p-2.5 text-left transition ${
+                      stats.pendingReviewDreams.length > 0
+                        ? "border-amber-200 bg-amber-50/70 hover:bg-amber-100/70 dark:border-amber-500/30 dark:bg-amber-950/40 dark:hover:bg-amber-950/60"
+                        : "border-slate-200/80 bg-slate-50/70 hover:bg-slate-100/80 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:bg-slate-900"
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <History
+                        className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"
+                        aria-hidden="true"
+                      />
+                      <span>{t("dash.quickPendingLabel")}</span>
+                    </span>
+                    <span className="mt-0.5 block text-xs font-bold text-slate-900 dark:text-white">
+                      {stats.pendingReviewDreams.length > 0
+                        ? t("dash.quickPendingActive", {
+                            n: formatNumber(stats.pendingReviewDreams.length),
+                          })
+                        : t("dash.quickPendingClear")}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx("tab");
+                      handleSelectTab("patterns");
+                    }}
+                    className="camis-subcard rounded-2xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-left transition hover:bg-slate-100/80 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:bg-slate-900"
+                  >
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <Compass
+                        className="h-3.5 w-3.5 text-blue-600 dark:text-sky-400"
+                        aria-hidden="true"
+                      />
+                      <span>{t("dash.quickPanelLabel")}</span>
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs font-bold text-slate-900 dark:text-white">
+                      {t("dash.quickPanelSub", {
+                        level: stats.level,
+                        xp: formatNumber(stats.xp),
+                      })}
+                    </span>
+                  </button>
+                </div>
+              )}
             </section>
 
             <DreamList
               dreams={dreams}
+              activeFilter={diaryFilter}
+              onFilterChange={setDiaryFilter}
               onCreateNew={() => handleSelectTab("new")}
               onEditDream={handleEditDream}
               onDeleteDream={handleDeleteDream}
@@ -202,7 +332,12 @@ export function DreamJournalApp() {
         )}
 
         {activeTab === "patterns" && (
-          <ExplorerDashboard stats={stats} onEditDream={handleEditDream} />
+          <ExplorerDashboard
+            stats={stats}
+            onEditDream={handleEditDream}
+            onCreateNew={() => handleSelectTab("new")}
+            onOpenDiaryWithFilter={handleOpenDiaryWithFilter}
+          />
         )}
 
         {activeTab === "guide" && (

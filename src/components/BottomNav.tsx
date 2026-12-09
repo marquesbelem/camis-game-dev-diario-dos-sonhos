@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Compass, HeartHandshake, PlusCircle } from "lucide-react";
+import { BookOpen, BookOpenCheck, Compass, PlusCircle } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { playSfx } from "@/lib/sound-effects";
 
@@ -20,7 +20,7 @@ const NAV_ITEMS: {
   { id: "diary", labelKey: "nav.diary", icon: BookOpen },
   { id: "new", labelKey: "nav.new", icon: PlusCircle },
   { id: "patterns", labelKey: "nav.patterns", icon: Compass },
-  { id: "guide", labelKey: "nav.guide", icon: HeartHandshake },
+  { id: "guide", labelKey: "nav.guide", icon: BookOpenCheck },
 ];
 
 export function BottomNav({
@@ -45,6 +45,7 @@ export function BottomNav({
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => {
                   if (!active) playSfx("tab");
                   onSelectTab(item.id);
@@ -87,11 +88,12 @@ export function BottomNav({
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => {
                   if (!active) playSfx("tab");
                   onSelectTab(item.id);
                 }}
-                className={`relative flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition ${
+                className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-semibold transition ${
                   active
                     ? "bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-sky-300"
                     : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
@@ -104,7 +106,9 @@ export function BottomNav({
                       : ""
                   }`}
                 />
-                <span>{t(item.labelKey)}</span>
+                <span className="max-w-full truncate leading-tight">
+                  {t(item.labelKey)}
+                </span>
                 {item.id === "patterns" && pendingReviewCount > 0 && (
                   <span className="absolute right-3 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white dark:bg-sky-400 dark:text-slate-950">
                     {pendingReviewCount}
