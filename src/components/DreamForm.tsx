@@ -3,11 +3,18 @@
 import { useRef, useState } from "react";
 import {
   AlertTriangle,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Compass,
+  Heart,
+  History,
+  Layers,
+  Moon,
   Plus,
   Sparkles,
+  Sun,
   Tag,
   X,
 } from "lucide-react";
@@ -123,10 +130,48 @@ export function DreamForm({
     initialDream?.sevenDayReview || ""
   );
 
-  const [showExtraContext, setShowExtraContext] = useState(isEdit);
-  const [showCompass, setShowCompass] = useState(isEdit);
+  const [showExtraContext, setShowExtraContext] = useState(
+    Boolean(
+      isEdit &&
+        (initialDream?.approxTime ||
+          initialDream?.sleepLocation ||
+          initialDream?.preSleepStates?.length ||
+          initialDream?.preSleepCustom)
+    )
+  );
+  const [showReflection, setShowReflection] = useState(
+    Boolean(
+      isEdit &&
+        (initialDream?.personalInterpretation || initialDream?.dayReverberation)
+    )
+  );
+  const [showCompass, setShowCompass] = useState(
+    Boolean(
+      isEdit &&
+        (initialDream?.virtueConnection || initialDream?.ethicalAction)
+    )
+  );
+  const [showReview, setShowReview] = useState(
+    Boolean(isEdit || initialDream?.sevenDayReview)
+  );
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  const contextFilledCount = [
+    approxTime.trim(),
+    sleepLocation.trim(),
+    preSleepStates.length > 0,
+    preSleepCustom.trim(),
+  ].filter(Boolean).length;
+  const reflectionFilledCount = [
+    personalInterpretation.trim(),
+    dayReverberation.trim(),
+  ].filter(Boolean).length;
+  const compassFilledCount = [
+    virtueConnection.trim(),
+    ethicalAction.trim(),
+  ].filter(Boolean).length;
+  const reviewFilledCount = sevenDayReview.trim() ? 1 : 0;
 
   const clarityOpts = getClarityOptions(lang);
   const emotionOpts = getEmotionOptions(lang);
@@ -279,8 +324,8 @@ export function DreamForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      {/* Cabeçalho do formulário */}
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Cabeçalho introdutório da tela */}
       <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <CardCrestWatermark />
         <div className="relative z-10">
@@ -305,613 +350,990 @@ export function DreamForm({
               </button>
             )}
           </div>
+          <p className="mt-2.5 max-w-3xl text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            {t("form.introSubtitle")}
+          </p>
+        </div>
+      </div>
 
-          {/* Data + Título curto */}
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <div>
+      {/* Macro-Grupo 1: Registro Essencial ao Acordar */}
+      <div className="space-y-4">
+        <div className="px-1">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-300">
+            {t("form.groupEssentialKicker")}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {t("form.groupEssentialHint")}
+          </p>
+        </div>
+
+        {/* Seção 1: Relato & Símbolos */}
+        <section
+          aria-labelledby="sec-narrative-title"
+          className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+        >
+          <CardCrestWatermark />
+          <div className="relative z-10">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-sky-300">
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2
+                    id="sec-narrative-title"
+                    className="tier-foil-title text-base font-bold text-slate-900 dark:text-white"
+                  >
+                    {t("form.secNarrativeTitle")}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {t("form.secNarrativeSub")}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold text-blue-700 dark:bg-blue-950/70 dark:text-sky-300">
+                {t("form.requiredPill")}
+              </span>
+            </div>
+
+            {/* Data + Título curto */}
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              <div>
+                <label
+                  htmlFor="dream-date"
+                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  {t("form.dateLabel")}
+                </label>
+                <input
+                  id="dream-date"
+                  type="date"
+                  value={dreamDate}
+                  onChange={(e) => setDreamDate(e.target.value)}
+                  className="w-full min-w-0 max-w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  required
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="dream-title"
+                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  {t("form.titleLabel")}
+                </label>
+                <input
+                  id="dream-title"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t("form.titlePlaceholder")}
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                />
+              </div>
+            </div>
+
+            {/* Narrativa livre */}
+            <div className="mt-4">
               <label
-                htmlFor="dream-date"
+                htmlFor="dream-narrative"
                 className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                {t("form.dateLabel")}
+                {t("form.narrativeLabel")}
               </label>
-              <input
-                id="dream-date"
-                type="date"
-                value={dreamDate}
-                onChange={(e) => setDreamDate(e.target.value)}
-                className="w-full min-w-0 max-w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              <textarea
+                id="dream-narrative"
+                rows={5}
+                value={narrative}
+                onChange={(e) => setNarrative(e.target.value)}
+                placeholder={t("form.narrativePlaceholder")}
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 required
               />
             </div>
-            <div className="sm:col-span-2">
+
+            {/* Sub-bloco separado: Tags de símbolos */}
+            <div className="camis-subcard mt-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
               <label
-                htmlFor="dream-title"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                htmlFor="symbol-input"
+                className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                {t("form.titleLabel")}
+                <Tag className="h-3.5 w-3.5 text-blue-600 dark:text-sky-400" />
+                <span>{t("form.symbolsLabel")}</span>
               </label>
-              <input
-                id="dream-title"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder={t("form.titlePlaceholder")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              />
-            </div>
-          </div>
-
-          {/* Narrativa livre */}
-          <div className="mt-4">
-            <label
-              htmlFor="dream-narrative"
-              className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-            >
-              {t("form.narrativeLabel")}
-            </label>
-            <textarea
-              id="dream-narrative"
-              rows={5}
-              value={narrative}
-              onChange={(e) => setNarrative(e.target.value)}
-              placeholder={t("form.narrativePlaceholder")}
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              required
-            />
-          </div>
-
-          {/* Tags de símbolos */}
-          <div className="mt-4">
-            <label
-              htmlFor="symbol-input"
-              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
-            >
-              <Tag className="h-3.5 w-3.5 text-blue-600 dark:text-sky-400" />
-              <span>{t("form.symbolsLabel")}</span>
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <input
-                id="symbol-input"
-                type="text"
-                value={symbolInput}
-                onChange={(e) => setSymbolInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addSymbolTag();
-                  }
-                }}
-                placeholder={t("form.symbolsPlaceholder")}
-                className="w-full min-w-0 rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white sm:flex-1 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              />
-              <button
-                type="button"
-                onClick={addSymbolTag}
-                className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800 sm:w-auto dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span>{t("form.addSymbol")}</span>
-              </button>
-            </div>
-            {symbols.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {symbols.map((sym) => (
-                  <span
-                    key={sym}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/70 dark:text-sky-300"
-                  >
-                    #{sym}
-                    <button
-                      type="button"
-                      aria-label={t("form.removeSymbolAria", { symbol: sym })}
-                      onClick={() => {
-                        playSfx("delete");
-                        setSymbols(symbols.filter((item) => item !== sym));
-                      }}
-                      className="rounded-full p-0.5 hover:bg-blue-200/70 dark:hover:bg-sky-500/30"
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                {t("form.symbolsHint")}
+              </p>
+              <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <input
+                  id="symbol-input"
+                  type="text"
+                  value={symbolInput}
+                  onChange={(e) => setSymbolInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addSymbolTag();
+                    }
+                  }}
+                  placeholder={t("form.symbolsPlaceholder")}
+                  className="w-full min-w-0 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 sm:flex-1 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                />
+                <button
+                  type="button"
+                  onClick={addSymbolTag}
+                  className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800 sm:w-auto dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t("form.addSymbol")}</span>
+                </button>
+              </div>
+              {symbols.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {symbols.map((sym) => (
+                    <span
+                      key={sym}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/70 dark:text-sky-300"
                     >
-                      <X className="h-3 w-3" />
-                    </button>
+                      #{sym}
+                      <button
+                        type="button"
+                        aria-label={t("form.removeSymbolAria", { symbol: sym })}
+                        onClick={() => {
+                          playSfx("delete");
+                          setSymbols(symbols.filter((item) => item !== sym));
+                        }}
+                        className="rounded-full p-0.5 hover:bg-blue-200/70 dark:hover:bg-sky-500/30"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Seção 2: Escala CEC Interativa */}
+        <section
+          id="cec-scale-section"
+          aria-labelledby="sec-cec-title"
+          className="camis-surface-card scroll-mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+        >
+          <CardCrestWatermark />
+          <div className="relative z-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-sky-300">
+                  <Layers className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2
+                    id="sec-cec-title"
+                    className="tier-foil-title text-base font-bold text-slate-900 dark:text-white"
+                  >
+                    2. {t("form.cecTitle")}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {t("form.cecSubtitle")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="camis-subcard flex items-center gap-2.5 rounded-2xl border border-blue-200/80 bg-blue-50 px-4 py-2 dark:border-sky-500/30 dark:bg-blue-950/60">
+                <span className="font-display-num text-xl text-blue-600 dark:text-sky-400">
+                  {cecTotal}
+                </span>
+                <div className="text-left leading-tight">
+                  <span className="block text-[11px] font-bold uppercase tracking-wide text-blue-700 dark:text-sky-300">
+                    {cecClass.title}
                   </span>
-                ))}
+                  <span className="block text-[11px] text-slate-600 dark:text-slate-400">
+                    {t("form.cecOutOf")}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-3.5">
+              {/* 1. Clareza */}
+              <div className="camis-subcard space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-950/50">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    {t("form.clarityHeading", { n: clarity })}
+                  </span>
+                  <span className="text-xs font-medium text-blue-600 dark:text-sky-400">
+                    {clarityOpts.find((o) => o.value === clarity)?.label}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {clarityOpts.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        playScaleStep(opt.value);
+                        setClarity(opt.value);
+                      }}
+                      className={`min-h-[40px] rounded-full py-2 text-sm font-bold transition ${
+                        clarity === opt.value
+                          ? "bg-blue-600 text-white shadow-sm dark:bg-blue-500"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-700"
+                      }`}
+                    >
+                      {opt.value}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {clarityOpts.find((o) => o.value === clarity)?.description}
+                </p>
+              </div>
+
+              {/* 2. Emoção */}
+              <div className="camis-subcard space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-950/50">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    {t("form.emotionHeading", { n: emotion })}
+                  </span>
+                  <span className="text-xs font-medium text-blue-600 dark:text-sky-400">
+                    {emotionOpts.find((o) => o.value === emotion)?.label}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {emotionOpts.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        playScaleStep(opt.value);
+                        setEmotion(opt.value);
+                      }}
+                      className={`min-h-[40px] rounded-full py-2 text-sm font-bold transition ${
+                        emotion === opt.value
+                          ? "bg-blue-600 text-white shadow-sm dark:bg-blue-500"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-700"
+                      }`}
+                    >
+                      {opt.value}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {emotionOpts.find((o) => o.value === emotion)?.description}
+                </p>
+
+                <div className="mt-3 flex flex-col gap-2 border-t border-slate-200/70 pt-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {t("form.valenceLabel")}
+                  </span>
+                  <div className="grid w-full grid-cols-3 gap-1 rounded-full bg-slate-200/70 p-1 sm:inline-flex sm:w-auto dark:bg-slate-800">
+                    {(
+                      [
+                        { id: "positiva", label: t("form.valencePositive") },
+                        { id: "neutra", label: t("form.valenceNeutral") },
+                        {
+                          id: "desafiadora",
+                          label: t("form.valenceChallenging"),
+                        },
+                      ] as const
+                    ).map((val) => (
+                      <button
+                        key={val.id}
+                        type="button"
+                        onClick={() => {
+                          playSfx("chip");
+                          setEmotionalValence(val.id);
+                        }}
+                        className={`min-h-[34px] rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                          emotionalValence === val.id
+                            ? "bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-sky-300"
+                            : "text-slate-600 dark:text-slate-400"
+                        }`}
+                      >
+                        {val.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Confirmação */}
+              <div className="camis-subcard space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-950/50">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    {t("form.confirmationHeading", { n: confirmation })}
+                  </span>
+                  <span className="text-xs font-medium text-blue-600 dark:text-sky-400">
+                    {
+                      confirmationOpts.find((o) => o.value === confirmation)
+                        ?.label
+                    }
+                  </span>
+                </div>
+                <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+                  {confirmationOpts.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        playScaleStep(opt.value);
+                        setConfirmation(opt.value);
+                      }}
+                      className={`min-h-[40px] rounded-full py-2 text-sm font-bold transition ${
+                        confirmation === opt.value
+                          ? "bg-blue-600 text-white shadow-sm dark:bg-blue-500"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-700"
+                      }`}
+                    >
+                      {opt.value}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {
+                    confirmationOpts.find((o) => o.value === confirmation)
+                      ?.description
+                  }
+                </p>
+              </div>
+            </div>
+
+            {/* Leitura da faixa atual */}
+            <div className="camis-subcard mt-4 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-xs leading-relaxed text-slate-700 dark:border-sky-500/20 dark:bg-slate-950/80 dark:text-slate-300">
+              <p className="font-bold text-blue-800 dark:text-sky-300">
+                {t("form.readingPrefix", {
+                  range: cecClass.rangeLabel,
+                  title: cecClass.title,
+                })}
+              </p>
+              <p className="mt-1">{cecClass.summary}</p>
+              <p className="mt-1 text-slate-600 dark:text-slate-400">
+                {cecClass.guidance}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Seção 3: Despertar & Pontos Marcantes */}
+        <section
+          aria-labelledby="sec-waking-title"
+          className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+        >
+          <CardCrestWatermark />
+          <div className="relative z-10">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-sky-300">
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2
+                    id="sec-waking-title"
+                    className="tier-foil-title text-base font-bold text-slate-900 dark:text-white"
+                  >
+                    {t("form.secWakingTitle")}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {t("form.secWakingSub")}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {t("form.optionalPill")}
+              </span>
+            </div>
+
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              {/* Subcard A: Sentimentos ao acordar */}
+              <div className="camis-subcard flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+                <div>
+                  <span className="block text-xs font-bold text-slate-800 dark:text-slate-100">
+                    {t("form.wakeTitle")}
+                  </span>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {t("form.wakeHint")}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {WAKE_FEELING_SUGGESTIONS.map((item) => {
+                      const selected = wakeFeelings.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() =>
+                            toggleChip(wakeFeelings, item, setWakeFeelings)
+                          }
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                            selected
+                              ? "bg-blue-600 text-white dark:bg-blue-500"
+                              : "bg-white text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
+                          }`}
+                        >
+                          {translateSuggestionTag(item, lang)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="wake-custom"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    {t("form.wakeCustom")}
+                  </label>
+                  <input
+                    id="wake-custom"
+                    type="text"
+                    value={wakeCustom}
+                    onChange={(e) => setWakeCustom(e.target.value)}
+                    placeholder={t("form.optional")}
+                    className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              {/* Subcard B: Pontos marcantes */}
+              <div className="camis-subcard flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+                <div>
+                  <span className="block text-xs font-bold text-slate-800 dark:text-slate-100">
+                    {t("form.markersTitle")}
+                  </span>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {t("form.markersHint")}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {NOTABLE_MARKER_SUGGESTIONS.map((item) => {
+                      const selected = notableMarkers.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() =>
+                            toggleChip(notableMarkers, item, setNotableMarkers)
+                          }
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                            selected
+                              ? "bg-sky-600 text-white dark:bg-sky-400 dark:text-slate-950"
+                              : "bg-white text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
+                          }`}
+                        >
+                          {translateSuggestionTag(item, lang)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="notable-custom"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    {t("form.notableCustom")}
+                  </label>
+                  <input
+                    id="notable-custom"
+                    type="text"
+                    value={notableCustom}
+                    onChange={(e) => setNotableCustom(e.target.value)}
+                    placeholder={t("form.optional")}
+                    className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {hasSensitiveMarker && (
+              <div className="camis-subcard mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <p>
+                  <strong>{t("form.sensitiveTitle")}</strong>{" "}
+                  {t("form.sensitiveBody")}
+                </p>
               </div>
             )}
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* Escala CEC Interativa */}
-      <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-        <div className="relative z-10">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-            <div>
-              <h2 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
-                {t("form.cecTitle")}
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {t("form.cecSubtitle")}
-              </p>
-            </div>
-
-            <div className="camis-subcard flex items-center gap-2.5 rounded-2xl border border-blue-200/80 bg-blue-50 px-4 py-2 dark:border-sky-500/30 dark:bg-blue-950/60">
-              <span className="font-display-num text-xl text-blue-600 dark:text-sky-400">
-                {cecTotal}
-              </span>
-              <div className="text-left leading-tight">
-                <span className="block text-[11px] font-bold uppercase tracking-wide text-blue-700 dark:text-sky-300">
-                  {cecClass.title}
-                </span>
-                <span className="block text-[11px] text-slate-600 dark:text-slate-400">
-                  {t("form.cecOutOf")}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 1. Clareza */}
-          <div className="mt-5 space-y-2.5">
-            <div className="flex items-baseline justify-between">
-              <span className="text-sm font-bold text-slate-900 dark:text-white">
-                {t("form.clarityHeading", { n: clarity })}
-              </span>
-              <span className="text-xs font-medium text-blue-600 dark:text-sky-400">
-                {clarityOpts.find((o) => o.value === clarity)?.label}
-              </span>
-            </div>
-            <div className="grid grid-cols-5 gap-2">
-              {clarityOpts.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => {
-                    playScaleStep(opt.value);
-                    setClarity(opt.value);
-                  }}
-                  className={`rounded-full py-2 text-sm font-bold transition ${
-                    clarity === opt.value
-                      ? "bg-blue-600 text-white shadow-sm dark:bg-blue-500"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                  }`}
-                >
-                  {opt.value}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              {clarityOpts.find((o) => o.value === clarity)?.description}
-            </p>
-          </div>
-
-          {/* 2. Emoção */}
-          <div className="mt-5 space-y-2.5">
-            <div className="flex items-baseline justify-between">
-              <span className="text-sm font-bold text-slate-900 dark:text-white">
-                {t("form.emotionHeading", { n: emotion })}
-              </span>
-              <span className="text-xs font-medium text-blue-600 dark:text-sky-400">
-                {emotionOpts.find((o) => o.value === emotion)?.label}
-              </span>
-            </div>
-            <div className="grid grid-cols-5 gap-2">
-              {emotionOpts.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => {
-                    playScaleStep(opt.value);
-                    setEmotion(opt.value);
-                  }}
-                  className={`rounded-full py-2 text-sm font-bold transition ${
-                    emotion === opt.value
-                      ? "bg-blue-600 text-white shadow-sm dark:bg-blue-500"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                  }`}
-                >
-                  {opt.value}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                {emotionOpts.find((o) => o.value === emotion)?.description}
-              </p>
-              <div className="inline-flex rounded-full bg-slate-100 p-1 dark:bg-slate-800">
-                {(
-                  [
-                    { id: "positiva", label: t("form.valencePositive") },
-                    { id: "neutra", label: t("form.valenceNeutral") },
-                    { id: "desafiadora", label: t("form.valenceChallenging") },
-                  ] as const
-                ).map((val) => (
-                  <button
-                    key={val.id}
-                    type="button"
-                    onClick={() => {
-                      playSfx("chip");
-                      setEmotionalValence(val.id);
-                    }}
-                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
-                      emotionalValence === val.id
-                        ? "bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-sky-300"
-                        : "text-slate-500 dark:text-slate-400"
-                    }`}
-                  >
-                    {val.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Confirmação */}
-          <div className="mt-5 space-y-2.5">
-            <div className="flex items-baseline justify-between">
-              <span className="text-sm font-bold text-slate-900 dark:text-white">
-                {t("form.confirmationHeading", { n: confirmation })}
-              </span>
-              <span className="text-xs font-medium text-blue-600 dark:text-sky-400">
-                {confirmationOpts.find((o) => o.value === confirmation)?.label}
-              </span>
-            </div>
-            <div className="grid grid-cols-6 gap-2">
-              {confirmationOpts.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => {
-                    playScaleStep(opt.value);
-                    setConfirmation(opt.value);
-                  }}
-                  className={`rounded-full py-2 text-sm font-bold transition ${
-                    confirmation === opt.value
-                      ? "bg-blue-600 text-white shadow-sm dark:bg-blue-500"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                  }`}
-                >
-                  {opt.value}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              {
-                confirmationOpts.find((o) => o.value === confirmation)
-                  ?.description
-              }
-            </p>
-          </div>
-
-          {/* Leitura da faixa atual */}
-          <div className="camis-subcard mt-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-xs leading-relaxed text-slate-700 dark:border-sky-500/20 dark:bg-slate-950/80 dark:text-slate-300">
-            <p className="font-bold text-blue-800 dark:text-sky-300">
-              {t("form.readingPrefix", {
-                range: cecClass.rangeLabel,
-                title: cecClass.title,
-              })}
-            </p>
-            <p className="mt-1">{cecClass.summary}</p>
-            <p className="mt-1 text-slate-600 dark:text-slate-400">
-              {cecClass.guidance}
-            </p>
-          </div>
+      {/* Macro-Grupo 2: Contexto & Discernimento (Opcional) */}
+      <div className="space-y-3.5 pt-2">
+        <div className="px-1">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-300">
+            {t("form.groupOptionalKicker")}
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            {t("form.groupOptionalHint")}
+          </p>
         </div>
-      </div>
 
-      {/* Sentimentos ao acordar e pontos marcantes */}
-      <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-        <div className="relative z-10 space-y-4">
-          <div>
-            <span className="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              {t("form.wakeTitle")}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {WAKE_FEELING_SUGGESTIONS.map((item) => {
-                const selected = wakeFeelings.includes(item);
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() =>
-                      toggleChip(wakeFeelings, item, setWakeFeelings)
-                    }
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                      selected
-                        ? "bg-blue-600 text-white dark:bg-blue-500"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
-                    }`}
-                  >
-                    {translateSuggestionTag(item, lang)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <span className="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              {t("form.markersTitle")}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {NOTABLE_MARKER_SUGGESTIONS.map((item) => {
-                const selected = notableMarkers.includes(item);
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() =>
-                      toggleChip(notableMarkers, item, setNotableMarkers)
-                    }
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                      selected
-                        ? "bg-sky-600 text-white dark:bg-sky-400 dark:text-slate-950"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
-                    }`}
-                  >
-                    {translateSuggestionTag(item, lang)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {hasSensitiveMarker && (
-            <div className="camis-subcard flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-              <p>
-                <strong>{t("form.sensitiveTitle")}</strong>{" "}
-                {t("form.sensitiveBody")}
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Acordeão 1: Contexto pré-sono & Local */}
-      <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <button
-          type="button"
-          onClick={() => {
-            playSfx("tab");
-            setShowExtraContext((prev) => !prev);
-          }}
-          className="relative z-10 flex w-full items-center justify-between px-5 py-4 text-left text-sm font-bold text-slate-900 dark:text-white sm:px-6"
+        {/* Bloco Opcional A: Contexto do Sono */}
+        <section
+          aria-labelledby="sec-context-title"
+          className="camis-surface-card rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
         >
-          <span className="tier-foil-title">{t("form.contextToggle")}</span>
-          {showExtraContext ? (
-            <ChevronUp className="h-4 w-4 text-slate-500" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-slate-500" />
-          )}
-        </button>
+          <CardCrestWatermark />
+          <button
+            type="button"
+            aria-expanded={showExtraContext}
+            aria-controls="panel-sleep-context"
+            onClick={() => {
+              playSfx("tab");
+              setShowExtraContext((prev) => !prev);
+            }}
+            className="relative z-10 flex w-full items-start justify-between gap-3 px-5 py-4 text-left sm:px-6"
+          >
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-sky-300">
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    id="sec-context-title"
+                    className="tier-foil-title text-sm font-bold text-slate-900 dark:text-white"
+                  >
+                    {t("form.secContextTitle")}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    {t("form.secContextBadge")}
+                  </span>
+                  {contextFilledCount > 0 && (
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      {t("form.filledCountPill", { n: contextFilledCount })}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {t("form.secContextSub")}
+                </p>
+              </div>
+            </div>
+            <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+              {showExtraContext ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </span>
+          </button>
 
-        {showExtraContext && (
-          <div className="relative z-10 space-y-4 border-t border-slate-100 px-5 pb-5 pt-4 dark:border-slate-800 sm:px-6">
-            <div className="grid gap-4 sm:grid-cols-2">
+          {showExtraContext && (
+            <div
+              id="panel-sleep-context"
+              className="relative z-10 space-y-4 border-t border-slate-100 px-5 pb-5 pt-4 dark:border-slate-800 sm:px-6"
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="approx-time"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    {t("form.approxTime")}
+                  </label>
+                  <input
+                    id="approx-time"
+                    type="text"
+                    value={approxTime}
+                    onChange={(e) => setApproxTime(e.target.value)}
+                    placeholder={t("form.approxTimePlaceholder")}
+                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="sleep-location"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    {t("form.sleepLocation")}
+                  </label>
+                  <input
+                    id="sleep-location"
+                    type="text"
+                    value={sleepLocation}
+                    onChange={(e) => setSleepLocation(e.target.value)}
+                    placeholder={t("form.sleepLocationPlaceholder")}
+                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="camis-subcard space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+                <div>
+                  <span className="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {t("form.preSleepLabel")}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {PRE_SLEEP_SUGGESTIONS.map((item) => {
+                      const selected = preSleepStates.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() =>
+                            toggleChip(preSleepStates, item, setPreSleepStates)
+                          }
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                            selected
+                              ? "bg-blue-600 text-white dark:bg-blue-500"
+                              : "bg-white text-slate-700 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
+                          }`}
+                        >
+                          {translateSuggestionTag(item, lang)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="pre-sleep-custom"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    {t("form.preSleepCustom")}
+                  </label>
+                  <input
+                    id="pre-sleep-custom"
+                    type="text"
+                    value={preSleepCustom}
+                    onChange={(e) => setPreSleepCustom(e.target.value)}
+                    placeholder={t("form.optional")}
+                    className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Bloco Opcional B: Reflexão Pessoal (Olhar subjetivo) */}
+        <section
+          aria-labelledby="sec-reflection-title"
+          className="camis-surface-card rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        >
+          <CardCrestWatermark />
+          <button
+            type="button"
+            aria-expanded={showReflection}
+            aria-controls="panel-reflection"
+            onClick={() => {
+              playSfx("tab");
+              setShowReflection((prev) => !prev);
+            }}
+            className="relative z-10 flex w-full items-start justify-between gap-3 px-5 py-4 text-left sm:px-6"
+          >
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                <Heart className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    id="sec-reflection-title"
+                    className="tier-foil-title text-sm font-bold text-slate-900 dark:text-white"
+                  >
+                    {t("form.secReflectionTitle")}
+                  </span>
+                  <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                    {t("form.secReflectionBadge")}
+                  </span>
+                  {reflectionFilledCount > 0 && (
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      {t("form.filledCountPill", { n: reflectionFilledCount })}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {t("form.secReflectionSub")}
+                </p>
+              </div>
+            </div>
+            <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+              {showReflection ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </span>
+          </button>
+
+          {showReflection && (
+            <div
+              id="panel-reflection"
+              className="relative z-10 space-y-4 border-t border-slate-100 px-5 pb-5 pt-4 dark:border-slate-800 sm:px-6"
+            >
+              <p className="camis-subcard rounded-2xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
+                {t("form.reflectionCallout")}
+              </p>
+
               <div>
                 <label
-                  htmlFor="approx-time"
+                  htmlFor="personal-interpretation"
                   className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
-                  {t("form.approxTime")}
+                  {t("form.interpretationLabel")}
+                </label>
+                <textarea
+                  id="personal-interpretation"
+                  rows={3}
+                  value={personalInterpretation}
+                  onChange={(e) => setPersonalInterpretation(e.target.value)}
+                  placeholder={t("form.interpretationPlaceholder")}
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="day-reverberation"
+                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  {t("form.dayReverbLabel")}
+                </label>
+                <textarea
+                  id="day-reverberation"
+                  rows={2}
+                  value={dayReverberation}
+                  onChange={(e) => setDayReverberation(e.target.value)}
+                  placeholder={t("form.dayReverbPlaceholder")}
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                />
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Bloco Opcional C: Bússola dos 3 Cs (Direção ética prática) */}
+        <section
+          aria-labelledby="sec-compass-title"
+          className="camis-surface-card rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        >
+          <CardCrestWatermark />
+          <button
+            type="button"
+            aria-expanded={showCompass}
+            aria-controls="panel-compass"
+            onClick={() => {
+              playSfx("tab");
+              setShowCompass((prev) => !prev);
+            }}
+            className="relative z-10 flex w-full items-start justify-between gap-3 px-5 py-4 text-left sm:px-6"
+          >
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-sky-300">
+                <Compass className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    id="sec-compass-title"
+                    className="tier-foil-title text-sm font-bold text-slate-900 dark:text-white"
+                  >
+                    {t("form.secCompassTitle")}
+                  </span>
+                  <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/70 dark:text-sky-300">
+                    {t("form.secCompassBadge")}
+                  </span>
+                  {compassFilledCount > 0 && (
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      {t("form.filledCountPill", { n: compassFilledCount })}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {t("form.secCompassSub")}
+                </p>
+              </div>
+            </div>
+            <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+              {showCompass ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </span>
+          </button>
+
+          {showCompass && (
+            <div
+              id="panel-compass"
+              className="relative z-10 space-y-4 border-t border-slate-100 px-5 pb-5 pt-4 dark:border-slate-800 sm:px-6"
+            >
+              <div className="camis-subcard rounded-2xl border border-blue-100 bg-blue-50/60 p-3.5 text-xs dark:border-sky-500/20 dark:bg-blue-950/40">
+                <p className="font-bold text-blue-800 dark:text-sky-300">
+                  {t("form.compassRelationTitle")}
+                </p>
+                <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
+                  {t("form.compassRelationBody")}
+                </p>
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                  <div className="rounded-2xl bg-white/90 p-2.5 dark:bg-slate-900/80">
+                    <p className="font-bold text-slate-800 dark:text-slate-100">
+                      {t("form.compassC1Label")}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      {t("form.compassC1Desc")}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-white/90 p-2.5 dark:bg-slate-900/80">
+                    <p className="font-bold text-slate-800 dark:text-slate-100">
+                      {t("form.compassC2Label")}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      {t("form.compassC2Desc")}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-white/90 p-2.5 dark:bg-slate-900/80">
+                    <p className="font-bold text-slate-800 dark:text-slate-100">
+                      {t("form.compassC3Label")}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      {t("form.compassC3Desc")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="virtue-connection"
+                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  {t("form.virtueLabel")}
                 </label>
                 <input
-                  id="approx-time"
+                  id="virtue-connection"
                   type="text"
-                  value={approxTime}
-                  onChange={(e) => setApproxTime(e.target.value)}
-                  placeholder={t("form.approxTimePlaceholder")}
+                  value={virtueConnection}
+                  onChange={(e) => setVirtueConnection(e.target.value)}
+                  placeholder={t("form.virtuePlaceholder")}
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 />
               </div>
+
               <div>
                 <label
-                  htmlFor="sleep-location"
+                  htmlFor="ethical-action"
                   className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
-                  {t("form.sleepLocation")}
+                  {t("form.ethicalActionLabel")}
                 </label>
                 <input
-                  id="sleep-location"
+                  id="ethical-action"
                   type="text"
-                  value={sleepLocation}
-                  onChange={(e) => setSleepLocation(e.target.value)}
-                  placeholder={t("form.sleepLocationPlaceholder")}
+                  value={ethicalAction}
+                  onChange={(e) => setEthicalAction(e.target.value)}
+                  placeholder={t("form.ethicalActionPlaceholder")}
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 />
               </div>
             </div>
-
-            <div>
-              <span className="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {t("form.preSleepLabel")}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {PRE_SLEEP_SUGGESTIONS.map((item) => {
-                  const selected = preSleepStates.includes(item);
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() =>
-                        toggleChip(preSleepStates, item, setPreSleepStates)
-                      }
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                        selected
-                          ? "bg-blue-600 text-white dark:bg-blue-500"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
-                      }`}
-                    >
-                      {translateSuggestionTag(item, lang)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="pre-sleep-custom"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  {t("form.preSleepCustom")}
-                </label>
-                <input
-                  id="pre-sleep-custom"
-                  type="text"
-                  value={preSleepCustom}
-                  onChange={(e) => setPreSleepCustom(e.target.value)}
-                  placeholder={t("form.optional")}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="notable-custom"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  {t("form.notableCustom")}
-                </label>
-                <input
-                  id="notable-custom"
-                  type="text"
-                  value={notableCustom}
-                  onChange={(e) => setNotableCustom(e.target.value)}
-                  placeholder={t("form.optional")}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="wake-custom"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  {t("form.wakeCustom")}
-                </label>
-                <input
-                  id="wake-custom"
-                  type="text"
-                  value={wakeCustom}
-                  onChange={(e) => setWakeCustom(e.target.value)}
-                  placeholder={t("form.optional")}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                />
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Acordeão 2: Bússola dos 3 Cs e Revisão de 7 dias */}
-      <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <button
-          type="button"
-          onClick={() => {
-            playSfx("tab");
-            setShowCompass((prev) => !prev);
-          }}
-          className="relative z-10 flex w-full items-center justify-between px-5 py-4 text-left text-sm font-bold text-slate-900 dark:text-white sm:px-6"
-        >
-          <span className="tier-foil-title">{t("form.compassToggle")}</span>
-          {showCompass ? (
-            <ChevronUp className="h-4 w-4 text-slate-500" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-slate-500" />
           )}
-        </button>
+        </section>
 
-        {showCompass && (
-          <div className="relative z-10 space-y-4 border-t border-slate-100 px-5 pb-5 pt-4 dark:border-slate-800 sm:px-6">
-            <div>
-              <label
-                htmlFor="virtue-connection"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                {t("form.virtueLabel")}
-              </label>
-              <input
-                id="virtue-connection"
-                type="text"
-                value={virtueConnection}
-                onChange={(e) => setVirtueConnection(e.target.value)}
-                placeholder={t("form.virtuePlaceholder")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              />
+        {/* Bloco Opcional D: Revisão de 3 a 7 Dias */}
+        <section
+          aria-labelledby="sec-review-title"
+          className="camis-surface-card rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        >
+          <CardCrestWatermark />
+          <button
+            type="button"
+            aria-expanded={showReview}
+            aria-controls="panel-review"
+            onClick={() => {
+              playSfx("tab");
+              setShowReview((prev) => !prev);
+            }}
+            className="relative z-10 flex w-full items-start justify-between gap-3 px-5 py-4 text-left sm:px-6"
+          >
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                <History className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    id="sec-review-title"
+                    className="tier-foil-title text-sm font-bold text-slate-900 dark:text-white"
+                  >
+                    {t("form.secReviewTitle")}
+                  </span>
+                  <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                    {t("form.secReviewBadge")}
+                  </span>
+                  {reviewFilledCount > 0 && (
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      {t("form.filledCountPill", { n: reviewFilledCount })}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {t("form.secReviewSub")}
+                </p>
+              </div>
             </div>
+            <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+              {showReview ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </span>
+          </button>
 
-            <div>
-              <label
-                htmlFor="ethical-action"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                {t("form.ethicalActionLabel")}
-              </label>
-              <input
-                id="ethical-action"
-                type="text"
-                value={ethicalAction}
-                onChange={(e) => setEthicalAction(e.target.value)}
-                placeholder={t("form.ethicalActionPlaceholder")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              />
-            </div>
+          {showReview && (
+            <div
+              id="panel-review"
+              className="relative z-10 space-y-4 border-t border-slate-100 px-5 pb-5 pt-4 dark:border-slate-800 sm:px-6"
+            >
+              <div className="camis-subcard flex flex-col gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-3.5 text-xs text-amber-900 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
+                <p className="leading-relaxed">{t("form.reviewCecHint")}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("clique");
+                    document
+                      .getElementById("cec-scale-section")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-amber-900 shadow-sm ring-1 ring-amber-200 transition hover:bg-amber-100 sm:self-center dark:bg-slate-900 dark:text-amber-300 dark:ring-amber-500/30 dark:hover:bg-slate-800"
+                >
+                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("form.jumpToCecBtn")}</span>
+                </button>
+              </div>
 
-            <div>
-              <label
-                htmlFor="day-reverberation"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                {t("form.dayReverbLabel")}
-              </label>
-              <textarea
-                id="day-reverberation"
-                rows={2}
-                value={dayReverberation}
-                onChange={(e) => setDayReverberation(e.target.value)}
-                placeholder={t("form.dayReverbPlaceholder")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              />
+              <div>
+                <label
+                  htmlFor="seven-day-review"
+                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  {t("form.sevenDayLabel")}
+                </label>
+                <textarea
+                  id="seven-day-review"
+                  rows={3}
+                  value={sevenDayReview}
+                  onChange={(e) => setSevenDayReview(e.target.value)}
+                  placeholder={t("form.sevenDayPlaceholder")}
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                />
+              </div>
             </div>
-
-            <div>
-              <label
-                htmlFor="personal-interpretation"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                {t("form.interpretationLabel")}
-              </label>
-              <textarea
-                id="personal-interpretation"
-                rows={2}
-                value={personalInterpretation}
-                onChange={(e) => setPersonalInterpretation(e.target.value)}
-                placeholder={t("form.interpretationPlaceholder")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="seven-day-review"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                {t("form.sevenDayLabel")}
-              </label>
-              <textarea
-                id="seven-day-review"
-                rows={2}
-                value={sevenDayReview}
-                onChange={(e) => setSevenDayReview(e.target.value)}
-                placeholder={t("form.sevenDayPlaceholder")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              />
-            </div>
-          </div>
-        )}
+          )}
+        </section>
       </div>
 
       {errorMsg && (
-        <p className="rounded-2xl bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+        <p
+          role="alert"
+          className="rounded-2xl bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+        >
           {errorMsg}
         </p>
       )}
@@ -921,7 +1343,7 @@ export function DreamForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="min-h-[46px] w-full rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {t("form.back")}
           </button>
@@ -930,7 +1352,7 @@ export function DreamForm({
           ref={submitBtnRef}
           type="submit"
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-400"
+          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60 sm:w-auto dark:bg-blue-500 dark:hover:bg-blue-400"
         >
           <CheckCircle2 className="h-4 w-4" />
           <span>
