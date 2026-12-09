@@ -48,6 +48,7 @@
     "progressionTrack": "src/components/ProgressionTrackAndBadges.tsx",
     "topbar": "src/components/Header.tsx",
     "dreamCard": "src/components/DreamCard.tsx",
+    "dreamGroupReview": "src/components/DreamGroupReview.tsx",
     "dreamList": "src/components/DreamList.tsx",
     "dreamForm": "src/components/DreamForm.tsx",
     "bookBanner": "src/components/BookAffiliateBanner.tsx",
