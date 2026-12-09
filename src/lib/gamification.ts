@@ -15,7 +15,7 @@ export interface TierDefinition {
   symbolDark: string;
 }
 
-export const PRESTIGE_STEP = 300;
+export const PRESTIGE_STEP = 500;
 export const SUBLEVELS_PER_TIER = 4;
 
 export const TIERS: readonly TierDefinition[] = [
@@ -44,7 +44,7 @@ export const TIERS: readonly TierDefinition[] = [
   {
     index: 2,
     id: "gold",
-    minXp: 250,
+    minXp: 300,
     colors: ["#D97706", "#FACC15", "#FB7185"],
     spark: "#FEF08A",
     glow: "rgba(250, 204, 21, 0.38)",
@@ -55,7 +55,7 @@ export const TIERS: readonly TierDefinition[] = [
   {
     index: 3,
     id: "platinum",
-    minXp: 450,
+    minXp: 700,
     colors: ["#06B6D4", "#38BDF8", "#A855F7"],
     spark: "#A5F3FC",
     glow: "rgba(6, 182, 212, 0.40)",
@@ -66,7 +66,7 @@ export const TIERS: readonly TierDefinition[] = [
   {
     index: 4,
     id: "diamond",
-    minXp: 700,
+    minXp: 1500,
     colors: ["#06B6D4", "#6366F1", "#EC4899"],
     spark: "#F5D0FE",
     glow: "rgba(99, 102, 241, 0.44)",
@@ -77,7 +77,7 @@ export const TIERS: readonly TierDefinition[] = [
   {
     index: 5,
     id: "legend",
-    minXp: 1000,
+    minXp: 3000,
     colors: ["#F59E0B", "#22D3EE", "#EC4899"],
     spark: "#FDE047",
     glow: "rgba(168, 85, 247, 0.48)",
@@ -145,10 +145,10 @@ export interface GamificationStats {
 const LEVEL_TITLES = [
   { minXp: 0, level: 1, titleKey: "prog.level_1" },
   { minXp: 100, level: 2, titleKey: "prog.level_2" },
-  { minXp: 250, level: 3, titleKey: "prog.level_3" },
-  { minXp: 450, level: 4, titleKey: "prog.level_4" },
-  { minXp: 700, level: 5, titleKey: "prog.level_5" },
-  { minXp: 1000, level: 6, titleKey: "prog.level_6" },
+  { minXp: 300, level: 3, titleKey: "prog.level_3" },
+  { minXp: 700, level: 4, titleKey: "prog.level_4" },
+  { minXp: 1500, level: 5, titleKey: "prog.level_5" },
+  { minXp: 3000, level: 6, titleKey: "prog.level_6" },
 ] as const;
 
 export function getTierIndexForXp(xp: number): number {
@@ -399,12 +399,12 @@ export function computeGamificationStats(
       rank: 1,
       titleKey: "prog.ach_ascensao-ouro_t",
       descriptionKey: "prog.ach_ascensao-ouro_d",
-      progressKey: "prog.ach_progress_xp250",
-      progressCur: Math.min(xp, 250),
+      progressKey: "prog.ach_progress_xp300",
+      progressCur: Math.min(xp, 300),
       iconSrc: "/brand/simbolo-estrela-amarela.png",
       crestSrc: "/brand/simbolo-estrela-amarela.png",
-      unlocked: xp >= 250,
-      progressPct: Math.min(100, Math.round((xp / 250) * 100)),
+      unlocked: xp >= 300,
+      progressPct: Math.min(100, Math.round((xp / 300) * 100)),
     },
     {
       id: "mestre-discernimento",
@@ -412,12 +412,12 @@ export function computeGamificationStats(
       rank: 2,
       titleKey: "prog.ach_mestre-discernimento_t",
       descriptionKey: "prog.ach_mestre-discernimento_d",
-      progressKey: "prog.ach_progress_xp1000",
-      progressCur: Math.min(xp, 1000),
+      progressKey: "prog.ach_progress_xp3000",
+      progressCur: Math.min(xp, 3000),
       iconSrc: "/brand/simbolo-x-amarelo.png",
       crestSrc: "/brand/simbolo-x-amarelo.png",
-      unlocked: xp >= 1000,
-      progressPct: Math.min(100, Math.round((xp / 1000) * 100)),
+      unlocked: xp >= 3000,
+      progressPct: Math.min(100, Math.round((xp / 3000) * 100)),
     },
   ];
 

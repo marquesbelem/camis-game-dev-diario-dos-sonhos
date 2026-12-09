@@ -13,6 +13,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useI18n } from "@/i18n/I18nProvider";
 import { db } from "@/lib/db";
 import {
+  PRESTIGE_STEP,
   TIERS,
   computeGamificationStats,
   getTierIndexForXp,
@@ -32,7 +33,7 @@ export type TierVisualScope =
   | "global-milestones-t2-t4"
   | "avatar-only";
 
-export const TIER_VISUAL_SCOPE: TierVisualScope = "global-progressive-t0";
+export const TIER_VISUAL_SCOPE: TierVisualScope = "global-milestones-t2-t4";
 
 const FX_SCOPE_ATTR_MAP: Record<TierVisualScope, string> = {
   "global-progressive-t0": "global-t0",
@@ -40,7 +41,39 @@ const FX_SCOPE_ATTR_MAP: Record<TierVisualScope, string> = {
   "avatar-only": "avatar-only",
 };
 
+/**
+ * Versão da curva de XP. v1 = curva custom antiga (0/100/250/450/700/1000, +300 prestígio);
+ * v2 = curva padrão Camis GameDev (0/100/300/700/1500/3000, +500 prestígio).
+ */
+const XP_CURVE_VERSION = 2;
+const LEGACY_V1_THRESHOLDS = [0, 100, 250, 450, 700, 1000] as const;
+const LEGACY_V1_PRESTIGE_STEP = 300;
+
+/** Converte XP da curva v1 para a mesma posição relativa na curva atual (tiers nunca são perdidos). */
+function migrateLegacyXp(oldXp: number): number {
+  const newThresholds = TIERS.map((tier) => tier.minXp);
+  const lastIdx = LEGACY_V1_THRESHOLDS.length - 1;
+  if (oldXp >= LEGACY_V1_THRESHOLDS[lastIdx]) {
+    const extra = oldXp - LEGACY_V1_THRESHOLDS[lastIdx];
+    return Math.round(
+      newThresholds[lastIdx] + (extra / LEGACY_V1_PRESTIGE_STEP) * PRESTIGE_STEP
+    );
+  }
+  for (let i = 0; i < lastIdx; i += 1) {
+    const lo = LEGACY_V1_THRESHOLDS[i];
+    const hi = LEGACY_V1_THRESHOLDS[i + 1];
+    if (oldXp < hi) {
+      const ratio = (oldXp - lo) / (hi - lo);
+      return Math.round(
+        newThresholds[i] + ratio * (newThresholds[i + 1] - newThresholds[i])
+      );
+    }
+  }
+  return oldXp;
+}
+
 interface PersistedProgressionState {
+  curveVersion: number;
   highWaterXp: number;
   pinnedTierIndex: number | null;
   lockedAtXp: number | null;
@@ -50,6 +83,7 @@ interface PersistedProgressionState {
 }
 
 const DEFAULT_PERSISTED: PersistedProgressionState = {
+  curveVersion: XP_CURVE_VERSION,
   highWaterXp: 0,
   pinnedTierIndex: null,
   lockedAtXp: null,
@@ -81,8 +115,13 @@ function getProgressionSnapshot(): PersistedProgressionState {
       return cachedParsedStorage;
     }
     const parsed = JSON.parse(raw) as Partial<PersistedProgressionState>;
+    const isLegacyCurve = (Number(parsed.curveVersion) || 1) < XP_CURVE_VERSION;
+    const storedHighWater = Math.max(0, Number(parsed.highWaterXp) || 0);
     cachedParsedStorage = {
-      highWaterXp: Math.max(0, Number(parsed.highWaterXp) || 0),
+      curveVersion: XP_CURVE_VERSION,
+      highWaterXp: isLegacyCurve
+        ? migrateLegacyXp(storedHighWater)
+        : storedHighWater,
       pinnedTierIndex:
         typeof parsed.pinnedTierIndex === "number" &&
         Number.isInteger(parsed.pinnedTierIndex) &&
@@ -92,7 +131,9 @@ function getProgressionSnapshot(): PersistedProgressionState {
           : null,
       lockedAtXp:
         typeof parsed.lockedAtXp === "number" && parsed.lockedAtXp >= 0
-          ? parsed.lockedAtXp
+          ? isLegacyCurve
+            ? migrateLegacyXp(parsed.lockedAtXp)
+            : parsed.lockedAtXp
           : null,
       cursorFx: parsed.cursorFx !== false,
       equippedSlotOverrides: parsed.equippedSlotOverrides || {},

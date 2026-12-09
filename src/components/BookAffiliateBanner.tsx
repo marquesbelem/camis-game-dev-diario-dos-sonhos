@@ -32,6 +32,11 @@ export function BookAffiliateBanner() {
             <strong>{t("book.descHighlight")}</strong>
             {t("book.descAfter")}
           </p>
+          {!isPlaceholder && (
+            <p className="max-w-2xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              {t("shelf.disclosure")}
+            </p>
+          )}
           {isPlaceholder && (
             <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
               {t("book.configNote")}

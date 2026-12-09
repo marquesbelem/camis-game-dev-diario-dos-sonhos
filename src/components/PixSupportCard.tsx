@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, Heart } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import { Check, Copy, Heart, X } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { useI18n } from "@/i18n/I18nProvider";
 import { playSfx } from "@/lib/sound-effects";
@@ -32,10 +32,46 @@ async function copyTextWithFallback(text: string): Promise<boolean> {
   }
 }
 
+const GUILD_DISMISS_KEY = "guildSupportDismissedAt";
+const GUILD_DISMISS_EVENT = "guild-support-dismiss-change";
+const GUILD_SILENCE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function subscribeDismiss(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(GUILD_DISMISS_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(GUILD_DISMISS_EVENT, callback);
+  };
+}
+
+function getDismissedSnapshot(): boolean {
+  try {
+    const raw = Number(window.localStorage.getItem(GUILD_DISMISS_KEY));
+    return raw > 0 && Date.now() - raw < GUILD_SILENCE_MS;
+  } catch {
+    return false;
+  }
+}
+
 export function PixSupportCard() {
   const { t } = useI18n();
   const { notifyPixCopied, showProgressionToast } = useProgression();
   const [copied, setCopied] = useState(false);
+  const dismissed = useSyncExternalStore(
+    subscribeDismiss,
+    getDismissedSnapshot,
+    () => false
+  );
+
+  function handleDismiss() {
+    try {
+      window.localStorage.setItem(GUILD_DISMISS_KEY, String(Date.now()));
+    } catch {
+      // Ignora erros de storage
+    }
+    window.dispatchEvent(new Event(GUILD_DISMISS_EVENT));
+  }
 
   async function handleCopyPix() {
     const ok = await copyTextWithFallback(SITE_CONFIG.pix.key);
@@ -48,11 +84,22 @@ export function PixSupportCard() {
     setTimeout(() => setCopied(false), 2500);
   }
 
+  if (dismissed) return null;
+
   return (
     <section
       aria-labelledby="apoio-pix-titulo"
-      className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="camis-surface-card relative rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
     >
+      <button
+        type="button"
+        onClick={handleDismiss}
+        aria-label={t("gs.later")}
+        title={t("gs.later")}
+        className="absolute right-3 top-3 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
       <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">

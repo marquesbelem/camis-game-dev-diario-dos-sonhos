@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, Compass, Layers, ShieldAlert, Sparkles } from "lucide-react";
-import { BookAffiliateBanner } from "@/components/BookAffiliateBanner";
+import { BookShelf } from "@/components/BookShelf";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PixSupportCard } from "@/components/PixSupportCard";
@@ -234,7 +234,7 @@ export function CecGuideContent() {
             </div>
           </section>
 
-          <BookAffiliateBanner />
+          <BookShelf />
           <PixSupportCard />
         </article>
       </main>
