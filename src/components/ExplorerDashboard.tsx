@@ -31,6 +31,7 @@ import {
   AchievementsAndCosmeticsSection,
   ProgressionTrackSection,
 } from "./ProgressionTrackAndBadges";
+import { ReminderSettingsCard } from "./ReminderSystem";
 import { CardCrestWatermark } from "./VisualProgressionLayer";
 
 interface ExplorerDashboardProps {
@@ -327,6 +328,8 @@ export function ExplorerDashboard({
             )}
           </div>
         </section>
+
+        <ReminderSettingsCard />
 
         {/* Grade 2 colunas: Distribuição CEC clicável + Símbolos & Sentimentos */}
         <div className="grid gap-4 md:grid-cols-2">

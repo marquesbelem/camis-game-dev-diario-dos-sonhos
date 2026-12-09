@@ -46,6 +46,7 @@
     "cecGuide": "src/components/CecGuideContent.tsx",
     "mascot": "src/components/MascotSvg.tsx",
     "progressionTrack": "src/components/ProgressionTrackAndBadges.tsx",
+    "reminderSystem": "src/components/ReminderSystem.tsx",
     "topbar": "src/components/Header.tsx",
     "dreamCard": "src/components/DreamCard.tsx",
     "dreamGroupReview": "src/components/DreamGroupReview.tsx",
