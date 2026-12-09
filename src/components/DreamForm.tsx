@@ -11,6 +11,7 @@ import {
   Heart,
   History,
   Layers,
+  Library,
   Moon,
   Plus,
   Sparkles,
@@ -30,7 +31,12 @@ import {
   getEmotionOptions,
   translateSuggestionTag,
 } from "@/lib/cec-scale";
-import { createDreamEntry, db, updateDreamEntry } from "@/lib/db";
+import {
+  createDreamEntry,
+  db,
+  registerSavedGroupName,
+  updateDreamEntry,
+} from "@/lib/db";
 import { computeGamificationStats } from "@/lib/gamification";
 import { playScaleStep, playSfx } from "@/lib/sound-effects";
 import type {
@@ -53,6 +59,7 @@ export interface SaveCelebration {
 
 interface DreamFormProps {
   initialDream?: DreamEntry | null;
+  existingGroups?: string[];
   onSaved: (
     savedId: number,
     isEdit: boolean,
@@ -63,6 +70,7 @@ interface DreamFormProps {
 
 export function DreamForm({
   initialDream,
+  existingGroups = [],
   onSaved,
   onCancel,
 }: DreamFormProps) {
@@ -89,6 +97,7 @@ export function DreamForm({
   const [narrative, setNarrative] = useState(initialDream?.narrative || "");
   const [symbols, setSymbols] = useState<string[]>(initialDream?.symbols || []);
   const [symbolInput, setSymbolInput] = useState("");
+  const [groupName, setGroupName] = useState(initialDream?.groupName || "");
   const [virtueConnection, setVirtueConnection] = useState(
     initialDream?.virtueConnection || ""
   );
@@ -242,6 +251,11 @@ export function DreamForm({
           confirmation !== initialDream?.confirmation &&
           confirmation > 0);
 
+      const cleanGroup = groupName.trim();
+      if (cleanGroup) {
+        registerSavedGroupName(cleanGroup);
+      }
+
       const payload = {
         dreamDate,
         approxTime: approxTime.trim(),
@@ -251,6 +265,7 @@ export function DreamForm({
         title: autoTitle,
         narrative: narrative.trim(),
         symbols,
+        groupName: cleanGroup,
         virtueConnection: virtueConnection.trim(),
         ethicalAction: ethicalAction.trim(),
         notableMarkers,
@@ -430,6 +445,73 @@ export function DreamForm({
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 />
               </div>
+            </div>
+
+            {/* Grupo / série de sonhos (opcional) */}
+            <div className="camis-subcard mt-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+              <label
+                htmlFor="dream-group"
+                className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                <Library
+                  className="h-3.5 w-3.5 text-blue-600 dark:text-sky-400"
+                  aria-hidden="true"
+                />
+                <span>{t("group.formLabel")}</span>
+              </label>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                {t("group.formHint")}
+              </p>
+              <div className="relative mt-2">
+                <input
+                  id="dream-group"
+                  type="text"
+                  value={groupName}
+                  onChange={(e) => setGroupName(e.target.value)}
+                  placeholder={t("group.formPlaceholder")}
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-sm text-slate-900 outline-none transition focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                />
+                {groupName.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label={t("group.nonePill")}
+                    onClick={() => {
+                      playSfx("clique");
+                      setGroupName("");
+                    }}
+                    className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {existingGroups.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    {t("group.formExistingPrefix")}
+                  </span>
+                  {existingGroups.map((grp) => {
+                    const selected = groupName.trim() === grp;
+                    return (
+                      <button
+                        key={grp}
+                        type="button"
+                        onClick={() => {
+                          playSfx("chip");
+                          setGroupName(selected ? "" : grp);
+                        }}
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                          selected
+                            ? "bg-blue-600 text-white dark:bg-sky-400 dark:text-slate-950"
+                            : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700"
+                        }`}
+                      >
+                        {grp}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Narrativa livre */}

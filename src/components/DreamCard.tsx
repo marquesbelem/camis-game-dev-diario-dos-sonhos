@@ -12,6 +12,7 @@ import {
   Heart,
   History,
   Layers,
+  Library,
   Plus,
   Share2,
   Sun,
@@ -35,6 +36,9 @@ interface DreamCardProps {
   dream: DreamEntry;
   onEdit: (dream: DreamEntry) => void;
   onDelete: (id: number) => void;
+  existingGroups?: string[];
+  onOpenGroup?: (groupName: string) => void;
+  onAssignGroup?: (dreamId: number, groupName: string) => void;
 }
 
 function formatIsoDate(
@@ -51,11 +55,20 @@ function formatIsoDate(
   }).format(dt);
 }
 
-export function DreamCard({ dream, onEdit, onDelete }: DreamCardProps) {
+export function DreamCard({
+  dream,
+  onEdit,
+  onDelete,
+  existingGroups = [],
+  onOpenGroup,
+  onAssignGroup,
+}: DreamCardProps) {
   const { lang, locale, t, formatDreamDate } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showGroupPicker, setShowGroupPicker] = useState(false);
+  const [customGroupInput, setCustomGroupInput] = useState("");
   const todayStr = useTodayDateString();
 
   const classification = classifyCecScore(dream.cecTotal, lang);
@@ -234,6 +247,20 @@ export function DreamCard({ dream, onEdit, onDelete }: DreamCardProps) {
                   {t("card.reviewedBadge")}
                 </span>
               )}
+            {dream.groupName?.trim() && (
+              <button
+                type="button"
+                title={t("group.cardOpenGroupTitle")}
+                onClick={() => {
+                  playSfx("tab");
+                  onOpenGroup?.(dream.groupName!.trim());
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/50"
+              >
+                <Library className="h-3 w-3" aria-hidden="true" />
+                <span>{dream.groupName.trim()}</span>
+              </button>
+            )}
           </div>
           <h3 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white sm:text-lg">
             <button
@@ -680,6 +707,89 @@ export function DreamCard({ dream, onEdit, onDelete }: DreamCardProps) {
         </div>
       )}
 
+      {/* Seletor rápido de grupo */}
+      {showGroupPicker && dream.id !== undefined && onAssignGroup && (
+        <div className="camis-subcard relative z-10 mt-4 space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+              {t("group.cardPickerTitle")}
+            </span>
+            {dream.groupName?.trim() && (
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx("chip");
+                  onAssignGroup(dream.id!, "");
+                  setShowGroupPicker(false);
+                }}
+                className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300"
+              >
+                {t("group.cardRemoveBtn")}
+              </button>
+            )}
+          </div>
+
+          {existingGroups.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {existingGroups.map((grp) => {
+                const isCurrent = dream.groupName?.trim() === grp;
+                return (
+                  <button
+                    key={grp}
+                    type="button"
+                    onClick={() => {
+                      playSfx("chip");
+                      onAssignGroup(dream.id!, isCurrent ? "" : grp);
+                      setShowGroupPicker(false);
+                    }}
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                      isCurrent
+                        ? "bg-blue-600 text-white dark:bg-sky-400 dark:text-slate-950"
+                        : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700"
+                    }`}
+                  >
+                    {grp}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="text"
+              value={customGroupInput}
+              onChange={(e) => setCustomGroupInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && customGroupInput.trim()) {
+                  e.preventDefault();
+                  playSfx("save");
+                  onAssignGroup(dream.id!, customGroupInput.trim());
+                  setCustomGroupInput("");
+                  setShowGroupPicker(false);
+                }
+              }}
+              placeholder={t("group.cardNewPlaceholder")}
+              className="min-h-[36px] flex-1 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            />
+            <button
+              type="button"
+              disabled={!customGroupInput.trim()}
+              onClick={() => {
+                if (!customGroupInput.trim()) return;
+                playSfx("save");
+                onAssignGroup(dream.id!, customGroupInput.trim());
+                setCustomGroupInput("");
+                setShowGroupPicker(false);
+              }}
+              className="min-h-[36px] rounded-full bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-45 dark:bg-sky-400 dark:text-slate-950"
+            >
+              {t("group.cardApplyBtn")}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Ações */}
       <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
         <button
@@ -700,6 +810,24 @@ export function DreamCard({ dream, onEdit, onDelete }: DreamCardProps) {
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
+          {dream.id !== undefined && onAssignGroup && (
+            <button
+              type="button"
+              aria-expanded={showGroupPicker}
+              onClick={() => {
+                playSfx("tab");
+                setShowGroupPicker((prev) => !prev);
+              }}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                showGroupPicker
+                  ? "border-blue-400 bg-blue-50 text-blue-700 dark:border-sky-400 dark:bg-blue-950/60 dark:text-sky-300"
+                  : "border-slate-200 text-slate-600 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:text-slate-300"
+              }`}
+            >
+              <Library className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("group.cardAssignBtn")}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleCopyEthicalSummary}

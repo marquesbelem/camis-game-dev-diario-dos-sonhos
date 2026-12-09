@@ -20,6 +20,7 @@ export interface DreamEntry {
   title: string;
   narrative: string;
   symbols: string[];
+  groupName?: string;
   virtueConnection?: string;
   ethicalAction?: string;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -13,7 +13,12 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { deleteDreamEntry } from "@/lib/db";
+import {
+  deleteDreamEntry,
+  getSavedGroupNames,
+  getServerSavedGroupNames,
+  subscribeSavedGroups,
+} from "@/lib/db";
 import { playSfx } from "@/lib/sound-effects";
 import type { DreamEntry } from "@/lib/types";
 import { BookAffiliateBanner } from "./BookAffiliateBanner";
@@ -42,6 +47,23 @@ export function DreamJournalApp() {
   const [diaryFilter, setDiaryFilter] = useState<FilterOption>("all");
   const [editingDream, setEditingDream] = useState<DreamEntry | null>(null);
   const [toast, setToast] = useState("");
+
+  const savedGroups = useSyncExternalStore(
+    subscribeSavedGroups,
+    getSavedGroupNames,
+    getServerSavedGroupNames
+  );
+
+  const existingGroups = useMemo(() => {
+    const set = new Set<string>();
+    for (const g of savedGroups) {
+      if (g.trim()) set.add(g.trim());
+    }
+    for (const d of dreams) {
+      if (d.groupName?.trim()) set.add(d.groupName.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [dreams, savedGroups]);
 
   function handleOpenDiaryWithFilter(nextFilter: FilterOption) {
     setEditingDream(null);
@@ -315,6 +337,14 @@ export function DreamJournalApp() {
               onCreateNew={() => handleSelectTab("new")}
               onEditDream={handleEditDream}
               onDeleteDream={handleDeleteDream}
+              onBatchReviewed={(groupName, deltaXp) => {
+                if (!isXpLocked && deltaXp > 0) {
+                  celebrateXpGain(deltaXp);
+                } else {
+                  playSfx("save");
+                }
+                showToast(t("group.batchSavedToast", { name: groupName }));
+              }}
             />
           </div>
         )}
@@ -323,6 +353,7 @@ export function DreamJournalApp() {
           <DreamForm
             key={editingDream?.id ?? "new-dream"}
             initialDream={editingDream}
+            existingGroups={existingGroups}
             onSaved={handleSaved}
             onCancel={() => {
               setEditingDream(null);
