@@ -52,24 +52,24 @@ export function Header({
   return (
     <>
       <header className={headerClass}>
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
           <Link
             href="/"
             onClick={onLogoClick}
-            className="flex min-w-0 items-center gap-2.5 rounded-full pr-1 transition hover:opacity-90 sm:gap-3 sm:pr-2"
+            className="flex min-w-0 items-center gap-2 rounded-full pr-1 transition hover:opacity-90 sm:gap-3 sm:pr-2"
           >
-            <AppLogo size={40} className="shrink-0 drop-shadow-sm" />
+            <AppLogo size={38} className="shrink-0 drop-shadow-sm sm:h-10 sm:w-10" />
             <div className="min-w-0 leading-tight">
               <span className="block truncate font-[family-name:var(--font-heading)] text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-50 sm:text-lg">
                 {t("app.name")}
               </span>
-              <span className="block truncate text-[11px] font-semibold text-[#00A1E0] dark:text-[#4DC8F0]">
+              <span className="hidden truncate text-[11px] font-semibold text-[#00A1E0] dark:text-[#4DC8F0] min-[420px]:block">
                 {t("app.subtitle")}
               </span>
             </div>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <div
               className="hidden items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/50 dark:text-[#FFA300] dark:ring-[#FFA300]/30 sm:inline-flex"
               title={t("header.streakTitle")}

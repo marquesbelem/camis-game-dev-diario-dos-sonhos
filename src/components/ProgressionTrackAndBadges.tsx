@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { TIERS } from "@/lib/gamification";
 import { MascotSvg } from "./MascotSvg";
 import { useProgression } from "./ProgressionProvider";
+import { CardCrestWatermark } from "./VisualProgressionLayer";
 
 export function ProgressionTrackSection() {
   const { t, formatNumber } = useI18n();
@@ -19,6 +20,7 @@ export function ProgressionTrackSection() {
 
   return (
     <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <CardCrestWatermark />
       <div className="relative z-10">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -131,6 +133,7 @@ export function AchievementsAndCosmeticsSection() {
 
   return (
     <section className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <CardCrestWatermark />
       <div className="relative z-10">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>

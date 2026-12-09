@@ -25,7 +25,7 @@ export function LanguageSwitcher() {
                 setLang(code);
               }
             }}
-            className={`rounded-full px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide transition ${
+            className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-wide transition sm:px-2.5 sm:py-1.5 ${
               active
                 ? "bg-blue-600 text-white shadow-sm dark:bg-sky-400 dark:text-slate-950"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
