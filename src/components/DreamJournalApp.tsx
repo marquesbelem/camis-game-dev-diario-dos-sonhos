@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -30,6 +30,10 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { PixSupportCard } from "./PixSupportCard";
 import { useProgression } from "./ProgressionProvider";
+import {
+  ReminderNotificationBanner,
+  ReminderSettingsCard,
+} from "./ReminderSystem";
 import { CardCrestWatermark } from "./VisualProgressionLayer";
 
 export function DreamJournalApp() {
@@ -71,6 +75,23 @@ export function DreamJournalApp() {
     setActiveTab("diary");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  const handleRespondToReminder = useCallback(() => {
+    if (dreams.length === 0) {
+      setEditingDream(null);
+      setActiveTab("new");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setEditingDream(null);
+    setDiaryFilter(stats.pendingReviewDreams.length > 0 ? "pending" : "all");
+    setActiveTab("diary");
+    setTimeout(() => {
+      document
+        .getElementById("diary-entries-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }, [dreams.length, stats.pendingReviewDreams.length]);
 
   function showToast(message: string) {
     setToast(message);
@@ -182,6 +203,13 @@ export function DreamJournalApp() {
             {toast}
           </div>
         )}
+
+        <ReminderNotificationBanner
+          totalDreams={dreams.length}
+          pendingDreams={stats.pendingReviewDreams}
+          onReviewDreams={handleRespondToReminder}
+          onOpenRadar={() => handleSelectTab("patterns")}
+        />
 
         {activeTab === "diary" && (
           <div className="space-y-6">
@@ -330,22 +358,26 @@ export function DreamJournalApp() {
               )}
             </section>
 
-            <DreamList
-              dreams={dreams}
-              activeFilter={diaryFilter}
-              onFilterChange={setDiaryFilter}
-              onCreateNew={() => handleSelectTab("new")}
-              onEditDream={handleEditDream}
-              onDeleteDream={handleDeleteDream}
-              onBatchReviewed={(groupName, deltaXp) => {
-                if (!isXpLocked && deltaXp > 0) {
-                  celebrateXpGain(deltaXp);
-                } else {
-                  playSfx("save");
-                }
-                showToast(t("group.batchSavedToast", { name: groupName }));
-              }}
-            />
+            <ReminderSettingsCard collapsible />
+
+            <div id="diary-entries-section" className="scroll-mt-6">
+              <DreamList
+                dreams={dreams}
+                activeFilter={diaryFilter}
+                onFilterChange={setDiaryFilter}
+                onCreateNew={() => handleSelectTab("new")}
+                onEditDream={handleEditDream}
+                onDeleteDream={handleDeleteDream}
+                onBatchReviewed={(groupName, deltaXp) => {
+                  if (!isXpLocked && deltaXp > 0) {
+                    celebrateXpGain(deltaXp);
+                  } else {
+                    playSfx("save");
+                  }
+                  showToast(t("group.batchSavedToast", { name: groupName }));
+                }}
+              />
+            </div>
           </div>
         )}
 
