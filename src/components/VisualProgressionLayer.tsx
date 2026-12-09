@@ -1,11 +1,29 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { TIERS } from "@/lib/gamification";
 import { MascotSvg } from "./MascotSvg";
 import { useProgression } from "./ProgressionProvider";
+
+export function CardCrestWatermark() {
+  const { activeCosmetics } = useProgression();
+  const crestBadge = activeCosmetics.bestBySlot.crest;
+  if (!crestBadge) return null;
+
+  return (
+    <Image
+      src={crestBadge.crestSrc}
+      alt=""
+      width={56}
+      height={56}
+      aria-hidden="true"
+      className="camis-card-crest"
+    />
+  );
+}
 
 export function VisualProgressionLayer() {
   const { t } = useI18n();

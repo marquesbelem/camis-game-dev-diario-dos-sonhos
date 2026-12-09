@@ -9,6 +9,7 @@ import { playSfx } from "@/lib/sound-effects";
 import type { CecCategory, DreamEntry } from "@/lib/types";
 import { useTodayDateString } from "@/lib/use-today";
 import { DreamCard } from "./DreamCard";
+import { CardCrestWatermark } from "./VisualProgressionLayer";
 
 interface DreamListProps {
   dreams: DreamEntry[];
@@ -56,6 +57,7 @@ export function DreamList({
   if (dreams.length === 0) {
     return (
       <div className="camis-surface-card rounded-3xl border border-dashed border-blue-200 bg-white p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-12">
+        <CardCrestWatermark />
         <div className="relative z-10 mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-sky-400">
           <BookOpen className="h-7 w-7" />
         </div>

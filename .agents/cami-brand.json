@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "skillPath": ".agents/plugins/cami-brand-identity",
-  "appliedCommit": "6d94dae6fa6d79ff34f80b110c83f183c431b153",
-  "appliedAt": "2026-12-06T22:56:39Z",
+  "appliedCommit": "f094e95e701d64d24bbb6b67396d5ca2615e0032",
+  "appliedAt": "2026-12-09T02:29:15Z",
   "stack": "nextjs-tailwind",
   "decisions": {
     "theme": "unity-dark-blue",
@@ -11,7 +11,7 @@
     "pixSupport": true,
     "goal": "Cultivar o hábito matinal de registro e revisão de sonhos (3 a 7 dias) com discernimento pela Escala CEC",
     "segment": "Autoconhecimento & Estudo Espiritual (Umbanda)",
-    "xpCurve": "custom",
+    "xpCurve": "standard",
     "gameplayModules": {
       "bossCombo": false,
       "dailyGoalCards": false,
@@ -21,7 +21,8 @@
     "avatarCardFormat": "simplified",
     "tierVisualScope": "global-milestones-t2-t4",
     "sfx": "suave",
-    "topbarMode": "sticky"
+    "topbarMode": "static",
+    "bookShelves": true
   },
   "mappedFiles": {
     "tokens": "src/app/globals.css",
@@ -45,7 +46,14 @@
     "cecGuide": "src/components/CecGuideContent.tsx",
     "mascot": "src/components/MascotSvg.tsx",
     "progressionTrack": "src/components/ProgressionTrackAndBadges.tsx",
-    "topbar": "src/components/Header.tsx"
-  },
-  "topbarUpdatedAt": "2026-12-06T23:48:13Z"
+    "topbar": "src/components/Header.tsx",
+    "dreamCard": "src/components/DreamCard.tsx",
+    "dreamList": "src/components/DreamList.tsx",
+    "dreamForm": "src/components/DreamForm.tsx",
+    "bookBanner": "src/components/BookAffiliateBanner.tsx",
+    "mobileInstallPrompt": "src/components/MobileInstallPrompt.tsx",
+    "bottomNav": "src/components/BottomNav.tsx",
+    "bookshelf": "src/components/BookShelf.tsx",
+    "bookshelfConfig": "src/config/bookshelf.ts"
+  }
 }

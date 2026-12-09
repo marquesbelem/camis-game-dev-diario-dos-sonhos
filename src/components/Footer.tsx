@@ -11,7 +11,7 @@ export function Footer() {
   return (
     <footer className="mt-auto border-t border-slate-200 bg-white/90 pb-24 pt-8 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/90 dark:text-slate-400 sm:pb-10">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 sm:px-6">
-        <div className="camis-surface-card flex flex-col items-start justify-between gap-4 rounded-3xl bg-slate-50 p-5 ring-1 ring-slate-200/80 dark:bg-slate-900/70 dark:ring-slate-800 sm:flex-row sm:items-center">
+        <div className="camis-surface-card camis-surface-card--muted flex flex-col items-start justify-between gap-4 rounded-3xl border border-slate-200/80 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/70 sm:flex-row sm:items-center">
           <div className="relative z-10 max-w-2xl space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-sky-400">
               {t("footer.refTitle")}

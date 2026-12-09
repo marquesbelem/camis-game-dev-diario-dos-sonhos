@@ -22,7 +22,7 @@ interface HeaderProps {
 export function Header({
   level,
   streak,
-  topbarMode = "sticky",
+  topbarMode = "static",
   onLogoClick,
 }: HeaderProps) {
   const { t } = useI18n();

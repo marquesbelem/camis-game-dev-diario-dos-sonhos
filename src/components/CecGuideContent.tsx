@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { ArrowLeft, Compass, Layers, ShieldAlert, Sparkles } from "lucide-react";
-import { BookAffiliateBanner } from "@/components/BookAffiliateBanner";
+import { BookShelf } from "@/components/BookShelf";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PixSupportCard } from "@/components/PixSupportCard";
+import { CardCrestWatermark } from "@/components/VisualProgressionLayer";
 import { SITE_CONFIG } from "@/config/site";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
@@ -44,6 +45,7 @@ export function CecGuideContent() {
 
         <article className="space-y-8">
           <header className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+            <CardCrestWatermark />
             <div className="relative z-10">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-sky-300">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -66,7 +68,7 @@ export function CecGuideContent() {
           <section className="grid gap-4 md:grid-cols-3">
             <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="relative z-10">
-                <h2 className="text-base font-bold text-blue-700 dark:text-sky-300">
+                <h2 className="tier-foil-title text-base font-bold text-blue-700 dark:text-sky-300">
                   {t("guidePage.p1Title")}
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -84,7 +86,7 @@ export function CecGuideContent() {
 
             <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="relative z-10">
-                <h2 className="text-base font-bold text-blue-700 dark:text-sky-300">
+                <h2 className="tier-foil-title text-base font-bold text-blue-700 dark:text-sky-300">
                   {t("guidePage.p2Title")}
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -102,7 +104,7 @@ export function CecGuideContent() {
 
             <div className="camis-surface-card rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="relative z-10">
-                <h2 className="text-base font-bold text-blue-700 dark:text-sky-300">
+                <h2 className="tier-foil-title text-base font-bold text-blue-700 dark:text-sky-300">
                   {t("guidePage.p3Title")}
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -172,7 +174,7 @@ export function CecGuideContent() {
               <div className="relative z-10">
                 <div className="flex items-center gap-2">
                   <Compass className="h-5 w-5 text-blue-600 dark:text-sky-400" />
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
                     {t("guidePage.compassTitle")}
                   </h2>
                 </div>
@@ -197,7 +199,7 @@ export function CecGuideContent() {
               <div className="relative z-10">
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="h-5 w-5 text-amber-500" />
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="tier-foil-title text-base font-bold text-slate-900 dark:text-white">
                     {t("guidePage.ethicsTitle")}
                   </h2>
                 </div>
@@ -214,16 +216,16 @@ export function CecGuideContent() {
               <h2 className="tier-foil-title text-lg font-bold text-slate-900 dark:text-white">
                 {t("guidePage.faqTitle")}
               </h2>
-              <div className="mt-4 space-y-4">
+              <div className="mt-4 space-y-3">
                 {faqItems.map((item) => (
                   <div
                     key={item.q}
-                    className="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0 dark:border-slate-800"
+                    className="camis-subcard rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60"
                   >
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="relative z-10 text-sm font-bold text-slate-900 dark:text-white">
                       {item.q}
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="relative z-10 mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                       {item.a}
                     </p>
                   </div>
@@ -232,7 +234,7 @@ export function CecGuideContent() {
             </div>
           </section>
 
-          <BookAffiliateBanner />
+          <BookShelf />
           <PixSupportCard />
         </article>
       </main>
